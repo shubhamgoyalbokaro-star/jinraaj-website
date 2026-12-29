@@ -13,6 +13,10 @@ import {
   BadgeCheck,
   Minus,
   Plus,
+  ZoomIn,
+  ZoomOut,
+  X,
+  Maximize2,
 } from "lucide-react";
 import { Product, getDiscountPercent } from "@/data/catalog";
 import { CATEGORIES, formatINR, getWhatsAppUrl } from "@/data/store";
@@ -34,6 +38,17 @@ export function ProductDetailClient({
   const minQty = buyMode === "wholesale" ? product.moq : 1;
   const [quantity, setQuantity] = useState(minQty);
   const [tab, setTab] = useState<"specs" | "description">("specs");
+  const [isHoverZoom, setIsHoverZoom] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxScale, setLightboxScale] = useState(1);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setZoomOrigin({ x, y });
+  };
 
   const isWished = wishlist.includes(product.id);
   const discount = getDiscountPercent(product.price, product.originalPrice);
@@ -75,15 +90,43 @@ export function ProductDetailClient({
 
       <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="lg:sticky lg:top-36 lg:h-fit">
-          <div className="relative overflow-hidden rounded-card border border-line bg-surface">
-            <img src={product.image} alt={product.name} className="aspect-square w-full object-cover" />
+          <div
+            onMouseEnter={() => setIsHoverZoom(true)}
+            onMouseLeave={() => setIsHoverZoom(false)}
+            onMouseMove={handleMouseMove}
+            onClick={() => {
+              setLightboxScale(1);
+              setLightboxOpen(true);
+            }}
+            className="group relative cursor-zoom-in overflow-hidden rounded-card border border-line bg-surface"
+          >
+            <img
+              src={product.image}
+              alt={product.name}
+              className="aspect-square w-full object-cover transition-transform duration-200 ease-out"
+              style={
+                isHoverZoom
+                  ? {
+                      transform: "scale(2)",
+                      transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                    }
+                  : undefined
+              }
+            />
             <button
-              onClick={() => toggleWishlist(product.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleWishlist(product.id);
+              }}
               aria-label="Save to wishlist"
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-700 shadow-card"
+              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-700 shadow-card"
             >
               <Heart className={`h-5 w-5 ${isWished ? "fill-sale text-sale" : ""}`} />
             </button>
+            <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-brand-700 shadow-card">
+              <Maximize2 className="h-3.5 w-3.5" />
+              Hover or click to zoom
+            </span>
           </div>
         </div>
 
@@ -281,6 +324,61 @@ export function ProductDetailClient({
             ))}
           </div>
         </section>
+      )}
+
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <div
+            className="mb-3 flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 shadow-lift"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setLightboxScale((s) => Math.max(1, Number((s - 0.5).toFixed(1))))}
+              className="rounded-full p-1.5 text-brand-700 hover:bg-brand-50"
+              aria-label="Zoom out"
+            >
+              <ZoomOut className="h-4 w-4" />
+            </button>
+            <span className="min-w-[48px] text-center text-xs font-semibold text-ink">
+              {Math.round(lightboxScale * 100)}%
+            </span>
+            <button
+              onClick={() => setLightboxScale((s) => Math.min(3, Number((s + 0.5).toFixed(1))))}
+              className="rounded-full p-1.5 text-brand-700 hover:bg-brand-50"
+              aria-label="Zoom in"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => setLightboxScale(1)}
+              className="rounded-full px-2.5 py-1 text-xs font-medium text-muted hover:bg-mist hover:text-ink"
+            >
+              Reset
+            </button>
+            <button
+              onClick={() => setLightboxOpen(false)}
+              className="ml-1 rounded-full bg-brand-700 p-1.5 text-white hover:bg-brand-800"
+              aria-label="Close zoom"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div
+            className="max-h-[82vh] max-w-[92vw] overflow-auto rounded-card bg-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={product.image}
+              alt={product.name}
+              onClick={() => setLightboxScale((s) => (s >= 2.5 ? 1 : Number((s + 0.75).toFixed(2))))}
+              className="max-h-[80vh] w-auto cursor-zoom-in object-contain transition-transform duration-200"
+              style={{ transform: `scale(${lightboxScale})`, transformOrigin: "center center" }}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
