@@ -68,11 +68,14 @@ export function Footer() {
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-3">
         <div>
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded bg-white text-base font-bold text-brand-700">
-              JR
+          <Link href="/" className="inline-flex items-center">
+            <div className="overflow-hidden rounded-md bg-black px-3 py-1.5 shadow-card">
+              <img
+                src="/logo.png"
+                alt="JinRaaj Accessories"
+                className="h-11 w-auto object-contain"
+              />
             </div>
-            <span className="text-lg font-bold tracking-wide">JINRAAJ</span>
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
             Genuine ISI and ECE certified helmets, riding gear and touring accessories for riders —

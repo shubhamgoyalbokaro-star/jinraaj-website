@@ -1,5 +1,5 @@
 export const STORE_INFO = {
-  brandName: "JINRAAJ",
+  brandName: "JINRAAJ ACCESSORIES",
   legalName: "Jain Sons Enterprises",
   tagline: "Premium Motorcycle Helmets, Riding Gear & Wholesale Supply",
   phonePrimary: "+91 93323 75667",

@@ -49,15 +49,13 @@ export function Navbar() {
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
 
-        <Link href="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded bg-brand-700 text-base font-bold text-white">
-            JR
-          </div>
-          <div className="leading-tight">
-            <span className="block text-lg font-bold tracking-wide text-brand-700">JINRAAJ</span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
-              2-Wheeler &amp; EV Parts
-            </span>
+        <Link href="/" className="flex shrink-0 items-center">
+          <div className="overflow-hidden rounded-md bg-black px-2.5 py-1 shadow-card">
+            <img
+              src="/logo.png"
+              alt="JinRaaj Accessories"
+              className="h-9 w-auto object-contain sm:h-10"
+            />
           </div>
         </Link>
 

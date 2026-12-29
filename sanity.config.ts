@@ -8,7 +8,7 @@ export default defineConfig({
   basePath: "/studio",
   projectId: sanityProjectId,
   dataset: sanityDataset,
-  title: "JinRaaj Admin Studio",
+  title: "JINRAAJ ACCESSORIES — Admin Studio",
   schema,
   plugins: [structureTool(), visionTool()],
 });
