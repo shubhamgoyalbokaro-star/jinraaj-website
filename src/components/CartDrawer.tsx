@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { X, Trash2, Plus, Minus, ShoppingCart, MessageCircle, CheckCircle2 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR, getWhatsAppUrl, STORE_INFO } from "@/data/store";
+import { formatINR, getWhatsAppUrl } from "@/data/store";
 
 export function CartDrawer() {
-  const { cart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, clearCart, cartSubtotal } =
+  const { cart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, clearCart, cartSubtotal, settings } =
     useStore();
   const [orderPlaced, setOrderPlaced] = useState(false);
 
@@ -18,8 +18,8 @@ export function CartDrawer() {
     setIsCartOpen(false);
   };
 
-  const remainingForFreeShipping = Math.max(0, STORE_INFO.freeShippingThreshold - cartSubtotal);
-  const progressPercent = Math.min(100, (cartSubtotal / STORE_INFO.freeShippingThreshold) * 100);
+  const remainingForFreeShipping = Math.max(0, settings.freeShippingThreshold - cartSubtotal);
+  const progressPercent = Math.min(100, (cartSubtotal / Math.max(1, settings.freeShippingThreshold)) * 100);
 
   const whatsappOrderMessage = () => {
     const lines = cart.map((item, idx) => {
@@ -168,7 +168,7 @@ export function CartDrawer() {
                 Checkout
               </button>
               <a
-                href={getWhatsAppUrl(whatsappOrderMessage())}
+                href={getWhatsAppUrl(whatsappOrderMessage(), settings.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 rounded border border-[#25D366] py-3 text-sm font-semibold text-[#128C4A] transition hover:bg-[#25D366] hover:text-white"

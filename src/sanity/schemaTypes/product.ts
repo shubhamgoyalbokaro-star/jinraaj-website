@@ -1,197 +1,297 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const productType = defineType({
   name: "product",
   title: "Products",
   type: "document",
+  groups: [
+    { name: "basics", title: "Basics", default: true },
+    { name: "pricing", title: "Pricing & Stock" },
+    { name: "details", title: "Details" },
+    { name: "variants", title: "Sizes & Colours" },
+    { name: "display", title: "Homepage & Fitment" },
+  ],
   fields: [
     defineField({
       name: "name",
       title: "Product Name",
       type: "string",
+      group: "basics",
       validation: (r) => r.required(),
     }),
     defineField({
       name: "slug",
       title: "URL Slug",
       type: "slug",
+      group: "basics",
       options: { source: "name", maxLength: 96 },
       validation: (r) => r.required(),
     }),
     defineField({
-      name: "brand",
-      title: "Brand",
-      type: "string",
-      description:
-        "For products imported from your previous website, the brand is read from the linked brand automatically — type a name here only to override it.",
+      name: "image",
+      title: "Product Photo",
+      type: "image",
+      group: "basics",
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: "imageUrl",
+      title: "Or External Image URL",
+      type: "url",
+      group: "basics",
+      description: "Only used when no photo is uploaded above.",
     }),
     defineField({
       name: "category",
       title: "Category",
       type: "reference",
       to: [{ type: "category" }],
-      description:
-        "Imported products are auto-sorted into Helmets / EV Parts / Accessories by name. Link a category here to override.",
+      group: "basics",
     }),
     defineField({
       name: "subcategory",
       title: "Subcategory / Type",
       type: "string",
-      description: "e.g. EV Chargers, Controllers, Full-Face Helmets, Fog Lights",
+      group: "basics",
+      description: "e.g. Full-Face Helmets, Switches, Brakes, EV Chargers",
     }),
     defineField({
-      name: "image",
-      title: "Main Product Photo",
-      type: "image",
-      options: { hotspot: true },
+      name: "brand",
+      title: "Brand",
+      type: "reference",
+      to: [{ type: "brand" }],
+      group: "basics",
     }),
-    defineField({
-      name: "imageUrl",
-      title: "Or External Image URL (optional)",
-      type: "url",
-    }),
+
     defineField({
       name: "price",
-      title: "Retail Sale Price (₹)",
+      title: "Selling Price (₹)",
       type: "number",
-      description:
-        "Imported products: auto-filled from the MRP written in the old product name (e.g. “MRP 1375/-”). Enter a price here to override.",
+      group: "pricing",
       validation: (r) => r.min(0),
     }),
     defineField({
       name: "originalPrice",
-      title: "MRP / Original Price (₹) — for strike-through discount",
+      title: "MRP (₹) — shown struck-through when higher than selling price",
       type: "number",
+      group: "pricing",
+      validation: (r) => r.min(0),
     }),
     defineField({
       name: "wholesalePrice",
       title: "Wholesale Dealer Price (₹)",
       type: "number",
-      description: "Imported products default to 75% of MRP — edit with your real dealer rate.",
+      group: "pricing",
+      description: "Leave empty to show 75% of the selling price.",
       validation: (r) => r.min(0),
     }),
     defineField({
-      name: "moq",
-      title: "Wholesale MOQ (Minimum Pieces)",
+      name: "wholesaleMoq",
+      title: "Wholesale Minimum Order (pieces)",
       type: "number",
+      group: "pricing",
       initialValue: 10,
+      validation: (r) => r.min(1),
     }),
     defineField({
-      name: "badge",
-      title: "Highlight Badge (optional)",
+      name: "moq",
+      title: "MOQ Note (text)",
       type: "string",
-      description: "e.g. Newly Launched, EV Original, Bestseller",
-    }),
-    defineField({
-      name: "certifications",
-      title: "Certifications / Key Tags",
-      type: "array",
-      of: [{ type: "string" }],
-    }),
-    defineField({
-      name: "sizes",
-      title: "Sizes / Variants",
-      type: "array",
-      of: [{ type: "string" }],
-      initialValue: ["Universal Fit"],
-    }),
-    defineField({
-      name: "colors",
-      title: "Colours / Finishes",
-      type: "array",
-      of: [
-        {
-          type: "object",
-          fields: [
-            { name: "name", title: "Colour Name", type: "string" },
-            { name: "hex", title: "Hex Code (e.g. #18181B)", type: "string" },
-          ],
-        },
-      ],
-    }),
-    defineField({
-      name: "compatibleBikes",
-      title: "Compatible 2-Wheelers / EVs (slugs)",
-      type: "array",
-      of: [{ type: "string" }],
-      description: "e.g. universal, ola-electric, ather, tvs-iqube, royal-enfield",
-      initialValue: ["universal"],
-    }),
-    defineField({
-      name: "collections",
-      title: "Homepage Collection Tags",
-      type: "array",
-      of: [{ type: "string" }],
-      description: "e.g. trending, ev-parts, jinraaj-signature, fog-lights",
-    }),
-    defineField({
-      name: "specs",
-      title: "Technical Specifications",
-      type: "array",
-      of: [
-        {
-          type: "object",
-          fields: [
-            { name: "label", title: "Spec Label", type: "string" },
-            { name: "value", title: "Spec Value", type: "string" },
-          ],
-        },
-      ],
-    }),
-    defineField({
-      name: "description",
-      title: "Product Description",
-      type: "text",
-      rows: 4,
-    }),
-    defineField({
-      name: "rating",
-      title: "Rating (1–5)",
-      type: "number",
-      initialValue: 4.8,
-    }),
-    defineField({
-      name: "reviewCount",
-      title: "Review Count",
-      type: "number",
-      initialValue: 25,
+      group: "pricing",
+      description: "Free-text note, e.g. “24 units per size”.",
     }),
     defineField({
       name: "inStock",
       title: "In Stock",
       type: "boolean",
+      group: "pricing",
       initialValue: true,
-    }),
-
-    // ---- Legacy fields from the previous JinRaaj website (auto-mapped, safe to edit) ----
-    defineField({
-      name: "type",
-      title: "Legacy Type (full-face / modular / open-face)",
-      type: "string",
-      description: "Carried over from your previous website's product type.",
-    }),
-    defineField({
-      name: "finish",
-      title: "Legacy Finish (e.g. matte, glossy)",
-      type: "array",
-      of: [{ type: "string" }],
-    }),
-    defineField({
-      name: "featured",
-      title: "Featured on Homepage (legacy flag)",
-      type: "boolean",
-      initialValue: false,
     }),
     defineField({
       name: "published",
-      title: "Published (legacy flag)",
+      title: "Show on Website",
       type: "boolean",
+      group: "pricing",
       initialValue: true,
+      description: "Turn off to hide the product without deleting it.",
     }),
-    defineField({ name: "skuPrefix", title: "SKU Prefix (legacy)", type: "string" }),
-    defineField({ name: "tagline", title: "Tagline (legacy)", type: "string" }),
+
+    defineField({
+      name: "description",
+      title: "Description",
+      type: "text",
+      rows: 4,
+      group: "details",
+    }),
+    defineField({
+      name: "tagline",
+      title: "Short Tagline",
+      type: "string",
+      group: "details",
+    }),
+    defineField({
+      name: "features",
+      title: "Key Features",
+      type: "array",
+      group: "details",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "badges",
+      title: "Badges / Certifications",
+      type: "array",
+      group: "details",
+      of: [defineArrayMember({ type: "string" })],
+      description: "e.g. ISI IS:4151, Dual Visor, Waterproof",
+    }),
+    defineField({
+      name: "specs",
+      title: "Specifications",
+      type: "array",
+      group: "details",
+      of: [
+        defineArrayMember({
+          type: "object",
+          fields: [
+            defineField({ name: "label", title: "Label", type: "string" }),
+            defineField({ name: "value", title: "Value", type: "string" }),
+          ],
+          preview: { select: { title: "label", subtitle: "value" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "skuPrefix",
+      title: "SKU",
+      type: "string",
+      group: "details",
+    }),
+
+    defineField({
+      name: "type",
+      title: "Helmet Type",
+      type: "string",
+      group: "variants",
+      options: {
+        list: [
+          { title: "Full Face", value: "full-face" },
+          { title: "Modular / Flip-up", value: "modular" },
+          { title: "Open Face", value: "open-face" },
+        ],
+      },
+      description: "Only for helmets.",
+    }),
+    defineField({
+      name: "sizes",
+      title: "Sizes / Variants",
+      type: "array",
+      group: "variants",
+      of: [defineArrayMember({ type: "string" })],
+      description: "e.g. M, L, XL — or 60V, 72V. Leave empty for universal fit.",
+    }),
+    defineField({
+      name: "colors",
+      title: "Colours",
+      type: "array",
+      group: "variants",
+      of: [
+        defineArrayMember({
+          type: "object",
+          fields: [
+            defineField({ name: "label", title: "Colour Name", type: "string" }),
+            defineField({ name: "hex", title: "Hex Code (e.g. #1a1a1a)", type: "string" }),
+            defineField({ name: "id", title: "Short Code", type: "string" }),
+          ],
+          preview: { select: { title: "label", subtitle: "hex" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "finish",
+      title: "Finish",
+      type: "array",
+      group: "variants",
+      of: [defineArrayMember({ type: "string" })],
+      options: {
+        list: [
+          { title: "Matte", value: "matte" },
+          { title: "Glossy", value: "glossy" },
+          { title: "Graphics", value: "graphics" },
+          { title: "Painted", value: "painted" },
+        ],
+      },
+    }),
+    defineField({
+      name: "finishOptions",
+      title: "Finish Options (selectable)",
+      type: "array",
+      group: "variants",
+      of: [
+        defineArrayMember({
+          type: "object",
+          fields: [
+            defineField({ name: "label", title: "Label", type: "string" }),
+            defineField({ name: "id", title: "Code", type: "string" }),
+          ],
+          preview: { select: { title: "label" } },
+        }),
+      ],
+    }),
+
+    defineField({
+      name: "featured",
+      title: "Featured (Rider Favourite)",
+      type: "boolean",
+      group: "display",
+      initialValue: false,
+    }),
+    defineField({
+      name: "badge",
+      title: "Card Highlight Label",
+      type: "string",
+      group: "display",
+      description: "Small tag on the product card, e.g. Newly Launched",
+    }),
+    defineField({
+      name: "collections",
+      title: "Homepage Collection Tags",
+      type: "array",
+      group: "display",
+      of: [defineArrayMember({ type: "string" })],
+      description: "Used by Homepage “Featured Product Row” sections, e.g. ev-parts",
+    }),
+    defineField({
+      name: "compatibleBikes",
+      title: "Compatible Models",
+      type: "array",
+      group: "display",
+      of: [defineArrayMember({ type: "string" })],
+      description: "Slugs from “2-Wheeler & EV Models”, or universal",
+    }),
+    defineField({ name: "rating", title: "Rating (1–5)", type: "number", group: "display" }),
+    defineField({ name: "reviewCount", title: "Review Count", type: "number", group: "display" }),
+  ],
+  orderings: [
+    { title: "Name A–Z", name: "nameAsc", by: [{ field: "name", direction: "asc" }] },
+    { title: "Price low–high", name: "priceAsc", by: [{ field: "price", direction: "asc" }] },
   ],
   preview: {
-    select: { title: "name", subtitle: "brand", media: "image" },
+    select: {
+      title: "name",
+      brand: "brand.name",
+      category: "category.shortName",
+      price: "price",
+      media: "image",
+      published: "published",
+    },
+    prepare({ title, brand, category, price, media, published }) {
+      const parts = [
+        brand,
+        category,
+        price ? `₹${price}` : "No price",
+        published === false ? "Hidden" : null,
+      ].filter(Boolean);
+      return { title, subtitle: parts.join(" · "), media };
+    },
   },
 });

@@ -1,14 +1,36 @@
-export const STORE_INFO = {
+export interface StoreSettings {
+  brandName: string;
+  legalName: string;
+  tagline: string;
+  phonePrimary: string;
+  phoneSecondary: string;
+  whatsappNumber: string;
+  email: string;
+  hours: string;
+  address: string;
+  gst: string;
+  freeShippingThreshold: number;
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string[];
+}
+
+export const STORE_INFO: StoreSettings = {
   brandName: "JINRAAJ ACCESSORIES",
   legalName: "Jain Sons Enterprises",
-  tagline: "Premium Motorcycle Helmets, Riding Gear & Wholesale Supply",
+  tagline: "2-Wheeler Accessories & EV Parts — Retail & Wholesale",
   phonePrimary: "+91 93323 75667",
   phoneSecondary: "+91 93323 31557",
   whatsappNumber: "919332375667",
   email: "jainsonsenterpriseschas@gmail.com",
   hours: "Mon – Sat: 9:00 AM – 7:00 PM · Sun: By Appointment",
   address: "Jain Sons Enterprises, Chas, Bokaro Steel City, Jharkhand — Pan-India Dispatch",
+  gst: "",
   freeShippingThreshold: 2999,
+  seoTitle: "JINRAAJ ACCESSORIES | 2-Wheeler Accessories, Helmets & EV Parts",
+  seoDescription:
+    "Shop ISI-certified helmets, 2-wheeler accessories and EV scooter spare parts from JINRAAJ ACCESSORIES (Jain Sons Enterprises). Retail & wholesale with WhatsApp ordering.",
+  seoKeywords: ["2 wheeler accessories", "EV scooter parts", "ISI helmets", "helmet wholesale", "JinRaaj"],
 };
 
 export interface CategoryInfo {
@@ -179,6 +201,10 @@ export function formatINR(amount: number): string {
   }).format(amount);
 }
 
-export function getWhatsAppUrl(message: string): string {
-  return `https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function getWhatsAppUrl(message: string, whatsappNumber: string = STORE_INFO.whatsappNumber): string {
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }

@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, Truck, Package, MessageCircle, CheckCircle2, Phone, Mail, ChevronRight } from "lucide-react";
-import { PRODUCTS } from "@/data/catalog";
-import { BRAND_PARTNERS, STORE_INFO, formatINR, getWhatsAppUrl } from "@/data/store";
+import { formatINR, getWhatsAppUrl, telHref } from "@/data/store";
+import { useStore } from "@/context/StoreContext";
 
 const BENEFITS = [
   {
@@ -36,7 +36,9 @@ export default function WholesalePage() {
   });
   const [submitted, setSubmitted] = useState(false);
 
-  const wholesaleBrands = BRAND_PARTNERS.filter((b) => b.tier === "Authorised Wholesale");
+  const { brands, products, settings } = useStore();
+  const wholesaleBrands = brands.filter((b) => b.tier === "Authorised Wholesale");
+  const rateProducts = products.filter((p) => p.price > 0).slice(0, 10);
   const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [key]: e.target.value });
 
@@ -111,7 +113,7 @@ export default function WholesalePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {PRODUCTS.slice(0, 10).map((p) => (
+                {rateProducts.map((p) => (
                   <tr key={p.id} className="hover:bg-brand-50/50">
                     <td className="px-5 py-3">
                       <Link href={`/product/${p.slug}`} className="font-medium text-ink hover:text-brand-700">
@@ -142,7 +144,7 @@ export default function WholesalePage() {
                 <h3 className="mt-3 text-lg font-semibold text-ink">Thanks — your inquiry is ready</h3>
                 <p className="mt-1 text-sm text-muted">Send it to our WhatsApp desk for the fastest reply.</p>
                 <a
-                  href={getWhatsAppUrl(whatsappSummary)}
+                  href={getWhatsAppUrl(whatsappSummary, settings.whatsappNumber)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-5 inline-flex items-center gap-2 rounded bg-[#25D366] px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
@@ -197,7 +199,7 @@ export default function WholesalePage() {
                     Submit inquiry
                   </button>
                   <a
-                    href={getWhatsAppUrl(whatsappSummary)}
+                    href={getWhatsAppUrl(whatsappSummary, settings.whatsappNumber)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded border border-[#25D366] px-5 py-3 text-sm font-semibold text-[#128C4A] hover:bg-[#25D366] hover:text-white"
@@ -211,13 +213,15 @@ export default function WholesalePage() {
           </div>
 
           <div className="rounded-card bg-mist p-6 sm:p-8">
-            <h3 className="text-lg font-semibold text-brand-700">{STORE_INFO.legalName}</h3>
+            <h3 className="text-lg font-semibold text-brand-700">{settings.legalName}</h3>
             <p className="mt-1 text-sm text-muted">Call or WhatsApp for live stock and carton rates.</p>
             <div className="mt-5 space-y-3">
               {[
-                { href: "tel:+919332375667", icon: Phone, label: "Wholesale line", value: STORE_INFO.phonePrimary },
-                { href: "tel:+919332331557", icon: Phone, label: "Dispatch line", value: STORE_INFO.phoneSecondary },
-                { href: `mailto:${STORE_INFO.email}`, icon: Mail, label: "Email", value: STORE_INFO.email },
+                { href: telHref(settings.phonePrimary), icon: Phone, label: "Wholesale line", value: settings.phonePrimary },
+                ...(settings.phoneSecondary
+                  ? [{ href: telHref(settings.phoneSecondary), icon: Phone, label: "Dispatch line", value: settings.phoneSecondary }]
+                  : []),
+                { href: `mailto:${settings.email}`, icon: Mail, label: "Email", value: settings.email },
               ].map(({ href, icon: Icon, label, value }) => (
                 <a key={label} href={href} className="flex items-center gap-3 rounded-card bg-white p-3.5 transition hover:shadow-card">
                   <Icon className="h-5 w-5 shrink-0 text-brand-700" />
@@ -228,7 +232,8 @@ export default function WholesalePage() {
                 </a>
               ))}
             </div>
-            <p className="mt-5 text-xs text-muted">{STORE_INFO.hours}</p>
+            <p className="mt-5 text-xs text-muted">{settings.hours}</p>
+            {settings.gst && <p className="mt-1 text-xs text-muted">GSTIN: {settings.gst}</p>}
           </div>
         </div>
       </section>

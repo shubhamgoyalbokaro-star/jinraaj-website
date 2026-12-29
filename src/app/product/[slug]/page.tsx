@@ -1,13 +1,13 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/data/catalog";
 import { getStorefrontData } from "@/sanity/fetchers";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 
 export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const { products } = await getStorefrontData();
+  return products.map((p) => ({ slug: p.slug }));
 }
 
 export default async function ProductDetailPage({

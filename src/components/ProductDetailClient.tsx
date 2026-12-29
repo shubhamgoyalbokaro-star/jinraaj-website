@@ -30,7 +30,7 @@ export function ProductDetailClient({
   product: Product;
   relatedProducts: Product[];
 }) {
-  const { addToCart, setIsCartOpen, toggleWishlist, wishlist, isWholesaleMode } = useStore();
+  const { addToCart, setIsCartOpen, toggleWishlist, wishlist, isWholesaleMode, settings } = useStore();
 
   const [selectedSize, setSelectedSize] = useState(product.sizes[0] || "Standard");
   const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name || "Standard");
@@ -249,7 +249,7 @@ export function ProductDetailClient({
             </button>
           </div>
           <a
-            href={getWhatsAppUrl(whatsappMessage)}
+            href={getWhatsAppUrl(whatsappMessage, settings.whatsappNumber)}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded border border-[#25D366] py-3 text-sm font-semibold text-[#128C4A] transition hover:bg-[#25D366] hover:text-white"

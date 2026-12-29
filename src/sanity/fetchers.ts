@@ -1,6 +1,16 @@
 import { sanityClient, urlFor } from "./client";
-import { CATEGORIES, BIKE_BRANDS, STORE_INFO, type CategoryInfo, type BikeBrand } from "@/data/store";
+import {
+  CATEGORIES,
+  BIKE_BRANDS,
+  BRAND_PARTNERS,
+  STORE_INFO,
+  type BrandPartner,
+  type CategoryInfo,
+  type BikeBrand,
+  type StoreSettings,
+} from "@/data/store";
 import { PRODUCTS, type Product } from "@/data/catalog";
+import { EV_SLUGS, classifyLegacyProduct, cleanDisplayName, parseMrpFromName } from "./legacy";
 
 export interface HeroSlide {
   eyebrow: string;
@@ -35,7 +45,8 @@ export interface StorefrontData {
   products: Product[];
   vehicles: BikeBrand[];
   sections: HomeSectionConfig[];
-  settings: typeof STORE_INFO;
+  settings: StoreSettings;
+  brands: BrandPartner[];
 }
 
 export const DEFAULT_HOME_SECTIONS: HomeSectionConfig[] = [
@@ -56,87 +67,6 @@ export const DEFAULT_HOME_SECTIONS: HomeSectionConfig[] = [
   { id: "wholesale", title: "Wholesale & Dealers", sectionType: "wholesale" },
   { id: "brands", title: "Brands We Carry", sectionType: "brands" },
 ];
-
-/* ------------------------------------------------------------------ */
-/*  Legacy mapping for products created on the previous JinRaaj site  */
-/*  Old format: brand = reference, type = full-face|modular|open-face,*/
-/*  MRP written inside the name ("STUDDS RAIDER SUPER MRP 1375/-"),   */
-/*  featured / published flags, finish[], skuPrefix.                  */
-/*  New-format fields (price, category, ...) always win when present. */
-/* ------------------------------------------------------------------ */
-
-const HELMET_BRANDS = new Set([
-  "STUDDS",
-  "STEELBIRD",
-  "O2",
-  "3 ACES",
-  "ASHO",
-  "KAISER",
-  "AMPLE",
-  "4U SUPREME",
-  "GENERAL",
-]);
-
-const EV_SLUGS = ["ola-electric", "ather", "tvs-iqube", "bajaj-chetak", "hero-vida", "universal"];
-
-function parseMrpFromName(name: string): number | undefined {
-  const m = name.match(/MRP\s*₹?\s*([\d,]+)/i);
-  if (!m) return undefined;
-  const n = Number(m[1].replace(/,/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : undefined;
-}
-
-function cleanDisplayName(name: string): string {
-  return name
-    .replace(/\s*MRP\s*₹?\s*[\d,]+\s*\/?-?\s*$/i, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-}
-
-function evSubcategory(upper: string): string {
-  if (/THROTTLE/.test(upper)) return "Throttles";
-  if (/FLASHER/.test(upper)) return "Flashers & Indicators";
-  if (/SWITCH|THIMBLE/.test(upper)) return "Switches";
-  if (/BREAK|BRAKE|DISC|CALIPER/.test(upper)) return "Brakes";
-  if (/SUSPENSION|SHOCKER/.test(upper)) return "Suspension";
-  if (/BATTERY|MCB|LITHIUM|CHARGER|CONTROLLER|CONVERTER|SOCKET/.test(upper))
-    return "Electricals & Cables";
-  if (/CABLE|WIRE/.test(upper)) return "Cables & Wiring";
-  if (/GUARD|FOOTREST|BACKREST|FENDER|MIRROR|CONE/.test(upper)) return "Body & Fittings";
-  if (/HORN/.test(upper)) return "Horns";
-  return "EV Spare Parts";
-}
-
-function classifyLegacyProduct(
-  rawName: string,
-  brandName: string,
-  legacyType: string
-): { category: string; subcategory: string } {
-  const upper = rawName.toUpperCase();
-
-  // 1) EV 2-wheeler spares — name carries the "EV" tag on the old site
-  if (/\bEV\b/.test(upper)) {
-    return { category: "ev-parts", subcategory: evSubcategory(upper) };
-  }
-
-  // 2) Helmets — known helmet brands, or a helmet "type" from non-EV brands
-  const helmetTypes = ["full-face", "modular", "open-face", "half-face", "flip-up"];
-  if (
-    HELMET_BRANDS.has(brandName.toUpperCase()) ||
-    (helmetTypes.includes(legacyType.toLowerCase()) && brandName.toUpperCase() !== "JINRAAJ")
-  ) {
-    const sub =
-      legacyType === "open-face"
-        ? "Open-Face Helmets"
-        : legacyType === "modular" || legacyType === "flip-up"
-          ? "Modular Helmets"
-          : "Full-Face Helmets";
-    return { category: "helmets", subcategory: sub };
-  }
-
-  // 3) Everything else = general 2-wheeler accessories (crash guards etc.)
-  return { category: "accessories", subcategory: "2-Wheeler Accessories" };
-}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapSanityProduct(p: any): Product {
@@ -173,18 +103,27 @@ function mapSanityProduct(p: any): Product {
 
   const certifications: string[] = Array.isArray(p.certifications)
     ? p.certifications
-    : isHelmet
+    : Array.isArray(p.badges) && p.badges.length > 0
+      ? p.badges.filter((b: unknown) => typeof b === "string" && b.trim())
+      : isHelmet
       ? ["ISI IS:4151", ...(rawName.toUpperCase().includes("DOT") ? ["DOT Certified"] : [])]
       : [];
 
   const sizes: string[] =
     Array.isArray(p.sizes) && p.sizes.length > 0 ? p.sizes : isHelmet ? ["M", "L", "XL"] : ["Universal Fit"];
 
+  const definedColors = Array.isArray(p.colors)
+    ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      p.colors
+        .filter((c: any) => c && (c.label || c.name || c.hex))
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .map((c: any) => ({ name: String(c.label || c.name || c.hex), hex: String(c.hex || "#18181B") }))
+    : [];
   const colors =
-    Array.isArray(p.colors) && p.colors.length > 0
-      ? p.colors
-      : Array.isArray(p.finish) && p.finish.length > 0
-        ? p.finish.map((f: string) => ({
+    definedColors.length > 0
+      ? definedColors
+      : Array.isArray(p.finish) && p.finish.filter(Boolean).length > 0
+        ? p.finish.filter(Boolean).map((f: string) => ({
             name: String(f).charAt(0).toUpperCase() + String(f).slice(1),
             hex: String(f).toLowerCase().includes("gloss") ? "#3F3F46" : "#18181B",
           }))
@@ -236,7 +175,7 @@ function mapSanityProduct(p: any): Product {
     price,
     originalPrice,
     wholesalePrice,
-    moq: Number(p.moq) || 10,
+    moq: Number(p.wholesaleMoq) || parseInt(String(p.moq ?? ""), 10) || 10,
     rating: Number(p.rating) || 4.8,
     reviewCount: Number(p.reviewCount) || 12,
     image:
@@ -262,7 +201,7 @@ function mapSanityProduct(p: any): Product {
 
 export async function getStorefrontData(): Promise<StorefrontData> {
   try {
-    const [rawCategories, rawProducts, rawVehicles, rawSections, rawSettings] =
+    const [rawCategories, rawProducts, rawVehicles, rawSections, rawSettings, rawBrands] =
       await Promise.all([
         sanityClient.fetch(
           `*[_type == "category" && active != false] | order(order asc, name asc) {
@@ -275,8 +214,8 @@ export async function getStorefrontData(): Promise<StorefrontData> {
           `*[_type == "product" && inStock != false && published != false] | order(_createdAt desc) {
             "_id": _id, "slug": slug.current, name, brand, "brandRefName": brand->name,
             "category": category->slug.current, subcategory,
-            price, originalPrice, wholesalePrice, moq, rating, reviewCount,
-            image, imageUrl, badge, certifications, sizes, colors,
+            price, originalPrice, wholesalePrice, wholesaleMoq, moq, rating, reviewCount,
+            image, imageUrl, badge, certifications, badges, features, sizes, colors,
             compatibleBikes, specs, description, collections, inStock,
             type, finish, featured, published, skuPrefix, tagline
           }`,
@@ -298,7 +237,12 @@ export async function getStorefrontData(): Promise<StorefrontData> {
           { next: { revalidate: 60 } }
         ),
         sanityClient.fetch(
-          `*[_type == "siteSettings"][0]`,
+          `coalesce(*[_id == "siteSettings"][0], *[_type == "siteSettings"][0])`,
+          {},
+          { next: { revalidate: 60 } }
+        ),
+        sanityClient.fetch(
+          `*[_type == "brand"] | order(name asc) { name, specialty, authorisedWholesale }`,
           {},
           { next: { revalidate: 60 } }
         ),
@@ -379,41 +323,90 @@ export async function getStorefrontData(): Promise<StorefrontData> {
           }))
         : DEFAULT_HOME_SECTIONS;
 
+    const strOr = (v: unknown, fallback: string) =>
+      typeof v === "string" && v.trim() ? v : fallback;
+
+    const brands: BrandPartner[] =
+      Array.isArray(rawBrands) && rawBrands.length > 0
+        ? rawBrands
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .filter((b: any) => typeof b.name === "string" && b.name.trim())
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .map((b: any) => {
+              const known = BRAND_PARTNERS.find((k) => k.name.toUpperCase() === b.name.toUpperCase());
+              return {
+                name: b.name,
+                tier:
+                  b.authorisedWholesale === false
+                    ? ("Premium Retail" as const)
+                    : b.authorisedWholesale === true
+                      ? ("Authorised Wholesale" as const)
+                      : known?.tier ?? ("Authorised Wholesale" as const),
+                specialty: strOr(b.specialty, known?.specialty ?? "2-Wheeler Accessories"),
+              };
+            })
+        : BRAND_PARTNERS;
+
+    const isRealText = (v: unknown): v is string =>
+      typeof v === "string" && v.trim().length > 0 && !/placeholder/i.test(v);
+
     const normalizeAddress = (addr: unknown): string => {
-      if (typeof addr === "string" && addr.trim()) return addr;
+      if (isRealText(addr)) return addr;
       if (addr && typeof addr === "object") {
         const a = addr as Record<string, unknown>;
-        if (typeof a.full === "string" && a.full.trim()) return a.full;
-        const parts = [a.line1, a.line2, a.city].filter(
-          (v): v is string => typeof v === "string" && v.trim().length > 0
-        );
+        if (isRealText(a.full)) return a.full;
+        const parts = [a.line1, a.line2, a.city].filter(isRealText);
         if (parts.length > 0) return parts.join(", ");
       }
       return STORE_INFO.address;
     };
 
-    const strOr = (v: unknown, fallback: string) =>
-      typeof v === "string" && v.trim() ? v : fallback;
+    const splitNumbers = (v: unknown): string[] =>
+      typeof v === "string" ? v.split(/[\/,|]/).map((s) => s.trim()).filter(Boolean) : [];
+    const formatIndianPhone = (raw: string): string => {
+      const digits = raw.replace(/\D/g, "");
+      const local = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+      return local.length === 10 ? `+91 ${local.slice(0, 5)} ${local.slice(5)}` : raw;
+    };
 
-    const settings = rawSettings
-      ? {
-          brandName: strOr(rawSettings.brandName, STORE_INFO.brandName),
-          legalName: strOr(rawSettings.legalName, STORE_INFO.legalName),
-          tagline: strOr(rawSettings.tagline, STORE_INFO.tagline),
-          phonePrimary: strOr(rawSettings.phonePrimary, STORE_INFO.phonePrimary),
-          phoneSecondary: strOr(rawSettings.phoneSecondary, STORE_INFO.phoneSecondary),
-          whatsappNumber: strOr(rawSettings.whatsappNumber, STORE_INFO.whatsappNumber),
-          email: strOr(rawSettings.email, STORE_INFO.email),
-          hours: strOr(rawSettings.hours, STORE_INFO.hours),
-          address: normalizeAddress(rawSettings.address),
-          freeShippingThreshold:
-            typeof rawSettings.freeShippingThreshold === "number"
-              ? rawSettings.freeShippingThreshold
-              : STORE_INFO.freeShippingThreshold,
-        }
-      : STORE_INFO;
+    let settings: StoreSettings = STORE_INFO;
+    if (rawSettings) {
+      const phones = splitNumbers(rawSettings.phone ?? rawSettings.phonePrimary);
+      const whatsappDigits = (splitNumbers(rawSettings.whatsapp ?? rawSettings.whatsappNumber)[0] ?? "")
+        .replace(/\D/g, "");
+      const seo = rawSettings.seo && typeof rawSettings.seo === "object" ? rawSettings.seo : {};
+      settings = {
+        brandName: STORE_INFO.brandName,
+        legalName: strOr(rawSettings.legalName, STORE_INFO.legalName),
+        tagline: strOr(rawSettings.tagline, STORE_INFO.tagline),
+        phonePrimary: phones[0] ? formatIndianPhone(phones[0]) : STORE_INFO.phonePrimary,
+        phoneSecondary:
+          typeof rawSettings.phoneSecondary === "string" && rawSettings.phoneSecondary.trim()
+            ? formatIndianPhone(rawSettings.phoneSecondary)
+            : phones[1]
+              ? formatIndianPhone(phones[1])
+              : phones[0]
+                ? ""
+                : STORE_INFO.phoneSecondary,
+        whatsappNumber:
+          whatsappDigits.length === 10
+            ? `91${whatsappDigits}`
+            : whatsappDigits || STORE_INFO.whatsappNumber,
+        email: strOr(rawSettings.email, STORE_INFO.email),
+        hours: strOr(rawSettings.businessHours ?? rawSettings.hours, STORE_INFO.hours),
+        address: normalizeAddress(rawSettings.address),
+        gst: isRealText(rawSettings.gst) ? rawSettings.gst : "",
+        freeShippingThreshold:
+          typeof rawSettings.freeShippingThreshold === "number"
+            ? rawSettings.freeShippingThreshold
+            : STORE_INFO.freeShippingThreshold,
+        seoTitle: strOr(seo.title, STORE_INFO.seoTitle),
+        seoDescription: strOr(seo.description, STORE_INFO.seoDescription),
+        seoKeywords: Array.isArray(seo.keywords) && seo.keywords.length > 0 ? seo.keywords : STORE_INFO.seoKeywords,
+      };
+    }
 
-    return { categories, navbarCategories, products, vehicles, sections, settings };
+    return { categories, navbarCategories, products, vehicles, sections, settings, brands };
   } catch {
     return {
       categories: CATEGORIES,
@@ -422,6 +415,7 @@ export async function getStorefrontData(): Promise<StorefrontData> {
       vehicles: BIKE_BRANDS,
       sections: DEFAULT_HOME_SECTIONS,
       settings: STORE_INFO,
+      brands: BRAND_PARTNERS,
     };
   }
 }

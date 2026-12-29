@@ -1,20 +1,20 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck, Truck, BadgeCheck, Headphones, Building2, MessageCircle } from "lucide-react";
-import { BRAND_PARTNERS, getWhatsAppUrl } from "@/data/store";
+import { formatINR, getWhatsAppUrl } from "@/data/store";
 import { getStorefrontData } from "@/sanity/fetchers";
 import { ProductCard } from "@/components/ProductCard";
 import { CuratedCollections, HeroCarousel, ShopByBikeSection } from "@/components/HomeSections";
 
-const TRUST_POINTS = [
+const trustPoints = (freeShippingThreshold: number) => [
   { icon: ShieldCheck, title: "100% Genuine", text: "ISI, BIS & OEM grade parts" },
-  { icon: Truck, title: "Pan-India Delivery", text: "Free above ₹2,999" },
+  { icon: Truck, title: "Pan-India Delivery", text: `Free above ${formatINR(freeShippingThreshold)}` },
   { icon: BadgeCheck, title: "2-Wheeler & EV", text: "Petrol & Electric spares" },
   { icon: Headphones, title: "Rider & Dealer Support", text: "Call or WhatsApp us" },
 ];
 
 export default async function HomePage() {
-  const { categories, products, sections, settings } = await getStorefrontData();
+  const { categories, products, sections, settings, brands } = await getStorefrontData();
 
   return (
     <div className="flex flex-col">
@@ -27,7 +27,7 @@ export default async function HomePage() {
             return (
               <section key={section.id} className="border-b border-line">
                 <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-5 md:grid-cols-4">
-                  {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
+                  {trustPoints(settings.freeShippingThreshold).map(({ icon: Icon, title, text }) => (
                     <div key={title} className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
                         <Icon className="h-5 w-5" />
@@ -134,7 +134,10 @@ export default async function HomePage() {
                       Get wholesale prices
                     </Link>
                     <a
-                      href={getWhatsAppUrl("Hi JinRaaj! Please share your latest dealer price list and MOQ details.")}
+                      href={getWhatsAppUrl(
+                        "Hi JinRaaj! Please share your latest dealer price list and MOQ details.",
+                        settings.whatsappNumber
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 rounded border border-white/40 px-5 py-3 text-sm font-semibold hover:bg-white/10"
@@ -154,7 +157,7 @@ export default async function HomePage() {
                   <h2 className="section-title text-center">{section.title || "Brands We Carry"}</h2>
                   <div className="mt-6 overflow-hidden">
                     <div className="flex w-max animate-marquee gap-3">
-                      {[...BRAND_PARTNERS, ...BRAND_PARTNERS].map((brand, idx) => (
+                      {[...brands, ...brands].map((brand, idx) => (
                         <Link
                           key={`${brand.name}-${idx}`}
                           href={`/shop?brand=${encodeURIComponent(brand.name)}`}

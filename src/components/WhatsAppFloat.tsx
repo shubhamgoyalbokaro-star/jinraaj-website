@@ -3,10 +3,13 @@
 import React from "react";
 import { MessageCircle } from "lucide-react";
 import { getWhatsAppUrl } from "@/data/store";
+import { useStore } from "@/context/StoreContext";
 
 export function WhatsAppFloat() {
+  const { settings } = useStore();
   const url = getWhatsAppUrl(
-    "Hi JinRaaj team! I'm browsing your website and need help choosing motorcycle gear / wholesale pricing."
+    "Hi JinRaaj team! I'm browsing your website and need help with 2-wheeler accessories / EV parts / wholesale pricing.",
+    settings.whatsappNumber
   );
 
   return (

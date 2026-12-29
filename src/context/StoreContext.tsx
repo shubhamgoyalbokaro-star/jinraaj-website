@@ -2,7 +2,16 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { PRODUCTS, Product } from "@/data/catalog";
-import { BIKE_BRANDS, CATEGORIES, STORE_INFO, type BikeBrand, type CategoryInfo } from "@/data/store";
+import {
+  BIKE_BRANDS,
+  BRAND_PARTNERS,
+  CATEGORIES,
+  STORE_INFO,
+  type BikeBrand,
+  type BrandPartner,
+  type CategoryInfo,
+  type StoreSettings,
+} from "@/data/store";
 import type { StorefrontData } from "@/sanity/fetchers";
 
 export interface CartItem {
@@ -18,7 +27,8 @@ interface StoreContextValue {
   navbarCategories: CategoryInfo[];
   products: Product[];
   vehicles: BikeBrand[];
-  settings: typeof STORE_INFO;
+  settings: StoreSettings;
+  brands: BrandPartner[];
   cart: CartItem[];
   wishlist: string[];
   isCartOpen: boolean;
@@ -57,6 +67,7 @@ export function StoreProvider({
   const products = initialData?.products ?? PRODUCTS;
   const vehicles = initialData?.vehicles ?? BIKE_BRANDS;
   const settings = initialData?.settings ?? STORE_INFO;
+  const brands = initialData?.brands ?? BRAND_PARTNERS;
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -191,6 +202,7 @@ export function StoreProvider({
         products,
         vehicles,
         settings,
+        brands,
         cart,
         wishlist,
         isCartOpen,

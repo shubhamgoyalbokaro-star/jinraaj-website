@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Mail, Phone, Clock, MapPin } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { telHref } from "@/data/store";
 
 const HELMETS_BY_PRICE = [
   { label: "Helmets under ₹1,500", max: 1500 },
@@ -99,13 +100,17 @@ export function Footer() {
             <Phone className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               Phone:{" "}
-              <a href={`tel:${settings.phonePrimary.replace(/\s+/g, "")}`} className="hover:text-white">
+              <a href={telHref(settings.phonePrimary)} className="hover:text-white">
                 {settings.phonePrimary}
               </a>
-              {" / "}
-              <a href={`tel:${settings.phoneSecondary.replace(/\s+/g, "")}`} className="hover:text-white">
-                {settings.phoneSecondary}
-              </a>
+              {settings.phoneSecondary && (
+                <>
+                  {" / "}
+                  <a href={telHref(settings.phoneSecondary)} className="hover:text-white">
+                    {settings.phoneSecondary}
+                  </a>
+                </>
+              )}
             </span>
           </li>
           <li className="flex items-start gap-2.5">

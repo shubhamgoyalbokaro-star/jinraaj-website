@@ -12,5 +12,19 @@ export const brandType = defineType({
       type: "slug",
       options: { source: "name", maxLength: 96 },
     }),
+    defineField({ name: "logo", title: "Brand Logo", type: "image" }),
+    defineField({
+      name: "specialty",
+      title: "Specialty (shown in “Brands We Carry”)",
+      type: "string",
+      description: "e.g. Modular & Dual-Visor Helmets",
+    }),
+    defineField({
+      name: "authorisedWholesale",
+      title: "Authorised Wholesale Brand",
+      type: "boolean",
+      initialValue: true,
+    }),
   ],
+  preview: { select: { title: "name", media: "logo" } },
 });

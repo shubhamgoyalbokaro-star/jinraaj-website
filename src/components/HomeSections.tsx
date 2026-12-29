@@ -25,12 +25,12 @@ const DEFAULT_SLIDES: HeroSlide[] = [
       "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1920&q=80",
   },
   {
-    eyebrow: "Up to 50% off",
-    title: "GPS CarPlay & Fog Lights",
-    subtitle: "Wireless CarPlay & Android Auto screens, Sena intercoms and auxiliary LED fog lamps.",
-    cta: { label: "Shop Tech", href: "/shop?category=gps-intercoms" },
+    eyebrow: "Retail & Wholesale",
+    title: "2-Wheeler Accessories",
+    subtitle: "Crash guards, mirrors, footrests and everyday fittings for scooters and motorcycles.",
+    cta: { label: "Shop Accessories", href: "/shop?category=accessories" },
     image:
-      "https://images.unsplash.com/photo-1558980664-769d59546b3d?auto=format&fit=crop&w=1920&q=80",
+      "https://images.unsplash.com/photo-1580310614729-ccd69652491d?auto=format&fit=crop&w=1920&q=80",
   },
 ];
 

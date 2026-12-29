@@ -11,21 +11,28 @@ const poppins = Poppins({
   variable: "--font-sans",
 });
 
-export const metadata: Metadata = {
-  title: "JINRAAJ ACCESSORIES | 2-Wheeler Accessories, EV 2-Wheeler Parts & Wholesale",
-  description:
-    "Shop 2-wheeler accessories, EV 2-wheeler parts, ISI & ECE helmets, riding gear, chargers, controllers & wholesale bulk supply across India. By Jain Sons Enterprises.",
-  icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
-  },
-  openGraph: {
-    title: "JINRAAJ ACCESSORIES | 2-Wheeler Accessories & EV Parts",
-    description:
-      "Genuine 2-wheeler accessories, EV 2-wheeler spare parts & authorised wholesale supply across India.",
-    images: ["/logo.jpg"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getStorefrontData();
+  return {
+    metadataBase: new URL(
+      process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : "https://jinraaj-website-we37.vercel.app"
+    ),
+    title: settings.seoTitle,
+    description: settings.seoDescription,
+    keywords: settings.seoKeywords,
+    icons: {
+      icon: "/logo.png",
+      apple: "/logo.png",
+    },
+    openGraph: {
+      title: settings.seoTitle,
+      description: settings.seoDescription,
+      images: ["/logo.jpg"],
+    },
+  };
+}
 
 export default async function RootLayout({
   children,
