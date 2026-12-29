@@ -50,6 +50,10 @@ export function ProductDetailClient({
     setZoomOrigin({ x, y });
   };
 
+  const selectedColorObj = product.colors.find((c) => c.name === selectedColor);
+  const activeImage = selectedColorObj?.image || product.image;
+  const colorImages = product.colors.filter((c) => c.image);
+
   const isWished = wishlist.includes(product.id);
   const discount = getDiscountPercent(product.price, product.originalPrice);
   const categoryName = CATEGORIES.find((c) => c.slug === product.category)?.shortName ?? product.category;
@@ -60,12 +64,15 @@ export function ProductDetailClient({
   };
 
   const handleAdd = (openCart: boolean) => {
-    addToCart(product, {
-      size: selectedSize,
-      color: selectedColor,
-      quantity,
-      wholesale: buyMode === "wholesale",
-    });
+    addToCart(
+      { ...product, image: activeImage },
+      {
+        size: selectedSize,
+        color: selectedColor,
+        quantity,
+        wholesale: buyMode === "wholesale",
+      }
+    );
     if (openCart) setIsCartOpen(true);
   };
 
@@ -101,8 +108,8 @@ export function ProductDetailClient({
             className="group relative cursor-zoom-in overflow-hidden rounded-card border border-line bg-surface"
           >
             <img
-              src={product.image}
-              alt={product.name}
+              src={activeImage}
+              alt={`${product.name} — ${selectedColor}`}
               className="aspect-square w-full object-cover transition-transform duration-200 ease-out"
               style={
                 isHoverZoom
@@ -128,6 +135,27 @@ export function ProductDetailClient({
               Hover or click to zoom
             </span>
           </div>
+          {colorImages.length > 0 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {product.colors.map((c) => {
+                const thumb = c.image || product.image;
+                const isSelected = selectedColor === c.name;
+                return (
+                  <button
+                    key={c.name}
+                    onClick={() => setSelectedColor(c.name)}
+                    title={c.name}
+                    className={`flex shrink-0 flex-col items-center gap-1 rounded border p-1 transition ${
+                      isSelected ? "border-brand-700 ring-1 ring-brand-700" : "border-line hover:border-brand-700/60"
+                    }`}
+                  >
+                    <img src={thumb} alt={c.name} className="h-14 w-14 rounded object-cover" />
+                    <span className="max-w-[56px] truncate text-[10px] font-medium text-ink">{c.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div>
@@ -371,8 +399,8 @@ export function ProductDetailClient({
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={product.image}
-              alt={product.name}
+              src={activeImage}
+              alt={`${product.name} — ${selectedColor}`}
               onClick={() => setLightboxScale((s) => (s >= 2.5 ? 1 : Number((s + 0.75).toFixed(2))))}
               className="max-h-[80vh] w-auto cursor-zoom-in object-contain transition-transform duration-200"
               style={{ transform: `scale(${lightboxScale})`, transformOrigin: "center center" }}

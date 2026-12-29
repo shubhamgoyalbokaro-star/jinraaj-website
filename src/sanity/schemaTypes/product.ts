@@ -194,6 +194,7 @@ export const productType = defineType({
       title: "Colours",
       type: "array",
       group: "variants",
+      description: "Add each colour variant and optionally upload a photo for that colour. Selecting a colour on the website swaps the product photo automatically.",
       of: [
         defineArrayMember({
           type: "object",
@@ -201,8 +202,20 @@ export const productType = defineType({
             defineField({ name: "label", title: "Colour Name", type: "string" }),
             defineField({ name: "hex", title: "Hex Code (e.g. #1a1a1a)", type: "string" }),
             defineField({ name: "id", title: "Short Code", type: "string" }),
+            defineField({
+              name: "image",
+              title: "Colour Photo (optional)",
+              type: "image",
+              options: { hotspot: true },
+              description: "Shown when the customer selects this colour.",
+            }),
+            defineField({
+              name: "imageUrl",
+              title: "Or External Colour Image URL (optional)",
+              type: "url",
+            }),
           ],
-          preview: { select: { title: "label", subtitle: "hex" } },
+          preview: { select: { title: "label", subtitle: "hex", media: "image" } },
         }),
       ],
     }),

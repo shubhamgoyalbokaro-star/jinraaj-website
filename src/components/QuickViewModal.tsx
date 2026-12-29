@@ -24,6 +24,8 @@ export function QuickViewModal() {
   if (!quickViewProduct) return null;
 
   const discount = getDiscountPercent(quickViewProduct.price, quickViewProduct.originalPrice);
+  const activeColorObj = quickViewProduct.colors.find((c) => c.name === color);
+  const activeImage = activeColorObj?.image || quickViewProduct.image;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -39,8 +41,8 @@ export function QuickViewModal() {
 
         <div className="aspect-square bg-surface md:aspect-auto">
           <img
-            src={quickViewProduct.image}
-            alt={quickViewProduct.name}
+            src={activeImage}
+            alt={`${quickViewProduct.name} — ${color}`}
             className="h-full w-full object-cover"
           />
         </div>

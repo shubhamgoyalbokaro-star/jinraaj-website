@@ -117,7 +117,11 @@ function mapSanityProduct(p: any): Product {
       p.colors
         .filter((c: any) => c && (c.label || c.name || c.hex))
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .map((c: any) => ({ name: String(c.label || c.name || c.hex), hex: String(c.hex || "#18181B") }))
+        .map((c: any) => ({
+          name: String(c.label || c.name || c.hex),
+          hex: String(c.hex || "#18181B"),
+          image: urlFor(c.image) || (typeof c.imageUrl === "string" && c.imageUrl ? c.imageUrl : undefined),
+        }))
     : [];
   const colors =
     definedColors.length > 0
