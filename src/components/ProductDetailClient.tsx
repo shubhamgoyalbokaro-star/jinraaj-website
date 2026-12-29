@@ -19,7 +19,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { Product, getDiscountPercent } from "@/data/catalog";
-import { CATEGORIES, formatINR, getWhatsAppUrl } from "@/data/store";
+import { formatINR, getWhatsAppUrl, formatPrice } from "@/data/store";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
 
@@ -30,7 +30,7 @@ export function ProductDetailClient({
   product: Product;
   relatedProducts: Product[];
 }) {
-  const { addToCart, setIsCartOpen, toggleWishlist, wishlist, isWholesaleMode, settings } = useStore();
+  const { addToCart, setIsCartOpen, toggleWishlist, wishlist, isWholesaleMode, settings, categories } = useStore();
 
   const [selectedSize, setSelectedSize] = useState(product.sizes[0] || "Standard");
   const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name || "Standard");
@@ -56,7 +56,7 @@ export function ProductDetailClient({
 
   const isWished = wishlist.includes(product.id);
   const discount = getDiscountPercent(product.price, product.originalPrice);
-  const categoryName = CATEGORIES.find((c) => c.slug === product.category)?.shortName ?? product.category;
+  const categoryName = categories.find((c) => c.slug === product.category)?.shortName ?? product.category;
 
   const switchMode = (mode: "retail" | "wholesale") => {
     setBuyMode(mode);
@@ -204,7 +204,7 @@ export function ProductDetailClient({
             {buyMode === "retail" ? (
               <>
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-2xl font-semibold text-ink">{formatINR(product.price)}</span>
+                  <span className="text-2xl font-semibold text-ink">{formatPrice(product.price)}</span>
                   {product.originalPrice && (
                     <span className="text-sm text-muted">
                       MRP <span className="line-through">{formatINR(product.originalPrice)}</span>
@@ -217,7 +217,7 @@ export function ProductDetailClient({
             ) : (
               <>
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-2xl font-semibold text-brand-700">{formatINR(product.wholesalePrice)}</span>
+                  <span className="text-2xl font-semibold text-brand-700">{formatPrice(product.wholesalePrice)}</span>
                   <span className="text-sm text-muted">per piece · min. {product.moq} pcs</span>
                 </div>
                 <p className="text-xs text-muted">GST invoice included · extra slab discounts on 50+ pcs</p>

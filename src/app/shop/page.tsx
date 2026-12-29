@@ -4,8 +4,8 @@ import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
-import { PRODUCTS, getDiscountPercent } from "@/data/catalog";
-import { BIKE_BRANDS, CATEGORIES, formatINR } from "@/data/store";
+import { getDiscountPercent } from "@/data/catalog";
+import { formatINR } from "@/data/store";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
 
@@ -39,6 +39,7 @@ function ShopCatalogInner() {
     setBrand(searchParams.get("brand") || "all");
     setBike(searchParams.get("bike") || "all");
     setWishlistOnly(searchParams.get("wishlist") === "true");
+    setSaleOnly(searchParams.get("sale") === "true");
     const max = Number(searchParams.get("max"));
     setMaxPrice(max > 0 ? Math.min(max, PRICE_CEILING) : PRICE_CEILING);
   }, [searchParams]);

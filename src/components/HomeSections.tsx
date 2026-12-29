@@ -106,17 +106,19 @@ export function HeroCarousel({ slides }: { slides?: HeroSlide[] }) {
 
 export function CuratedCollections({ title = "Shop 2-Wheeler & EV Gear" }: { title?: string }) {
   const { categories, products } = useStore();
-  const [activeTab, setActiveTab] = useState("trending");
-
+  const hasTrending = products.some((p) => p.collections.includes("trending"));
   const tabs = [
-    { id: "trending", label: "Rider Favourites" },
+    ...(hasTrending ? [{ id: "trending", label: "Rider Favourites" }] : []),
     ...categories.map((c) => ({ id: `cat:${c.slug}`, label: c.shortName })),
   ];
+  const [activeTab, setActiveTab] = useState(tabs[0]?.id ?? "");
 
   const items =
     activeTab === "trending"
       ? products.filter((p) => p.collections.includes("trending"))
       : products.filter((p) => p.category === activeTab.replace("cat:", ""));
+
+  if (tabs.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12">
@@ -144,7 +146,7 @@ export function CuratedCollections({ title = "Shop 2-Wheeler & EV Gear" }: { tit
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {(items.length > 0 ? items : products).slice(0, 8).map((product) => (
+        {items.slice(0, 8).map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>

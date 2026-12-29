@@ -47,6 +47,8 @@ export const productType = defineType({
       type: "reference",
       to: [{ type: "category" }],
       group: "basics",
+      description: "Which section of the website this product appears in.",
+      validation: (r) => r.required().error("Pick a category so the product shows in the right section."),
     }),
     defineField({
       name: "subcategory",
@@ -68,7 +70,8 @@ export const productType = defineType({
       title: "Selling Price (₹)",
       type: "number",
       group: "pricing",
-      validation: (r) => r.min(0),
+      description: "Leave empty to show “Price on request”.",
+      validation: (r) => [r.min(0), r.required().warning("No price yet — customers will see “Price on request”.")],
     }),
     defineField({
       name: "originalPrice",
@@ -187,7 +190,9 @@ export const productType = defineType({
       type: "array",
       group: "variants",
       of: [defineArrayMember({ type: "string" })],
-      description: "e.g. M, L, XL — or 60V, 72V. Leave empty for universal fit.",
+      options: { layout: "tags" },
+      initialValue: ["Universal Fit"],
+      description: "Type a size and press Enter, e.g. M, L, XL — or 60V, 72V. Use “Universal Fit” for parts.",
     }),
     defineField({
       name: "colors",

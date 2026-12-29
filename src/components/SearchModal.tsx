@@ -4,33 +4,30 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { PRODUCTS } from "@/data/catalog";
-import { formatINR } from "@/data/store";
-
-const POPULAR_SEARCHES = [
-  "Full face helmet",
-  "O2 Modular",
-  "3 ACES",
-  "Riding gloves",
-  "GPS CarPlay",
-  "Fog lights",
-  "Riding jacket",
-  "Top box",
-];
+import { formatINR, formatPrice } from "@/data/store";
 
 export function SearchModal() {
-  const { isSearchOpen, setIsSearchOpen, products } = useStore();
+  const { isSearchOpen, setIsSearchOpen, products, categories, brands } = useStore();
   const [query, setQuery] = useState("");
+
+  const popularSearches = useMemo(
+    () => [...categories.map((c) => c.shortName), ...brands.slice(0, 4).map((b) => b.name)].slice(0, 8),
+    [categories, brands]
+  );
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return products.slice(0, 6);
     const words = q.split(/\s+/);
     return products.filter((p) => {
+      const categoryNames = categories
+        .filter((c) => c.slug === p.category)
+        .flatMap((c) => [c.name, c.shortName]);
       const haystack = [
         p.name,
         p.brand,
         p.category,
+        ...categoryNames,
         p.subcategory,
         ...p.certifications,
         ...p.compatibleBikes,
@@ -39,7 +36,7 @@ export function SearchModal() {
         .toLowerCase();
       return words.every((w) => haystack.includes(w));
     }).slice(0, 8);
-  }, [query]);
+  }, [query, products, categories]);
 
   if (!isSearchOpen) return null;
 
@@ -54,7 +51,7 @@ export function SearchModal() {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search helmets, gloves, jackets, brands, bikes..."
+            placeholder="Search products, brands, categories..."
             className="w-full bg-transparent text-sm text-ink placeholder:text-muted outline-none sm:text-base"
           />
           <button
@@ -68,7 +65,7 @@ export function SearchModal() {
 
         <div className="flex flex-wrap items-center gap-2 border-b border-line bg-mist px-5 py-3">
           <span className="text-xs font-medium text-muted">Popular:</span>
-          {POPULAR_SEARCHES.map((term) => (
+          {popularSearches.map((term) => (
             <button
               key={term}
               onClick={() => setQuery(term)}
@@ -102,7 +99,7 @@ export function SearchModal() {
                   <p className="text-xs text-muted">{product.brand}</p>
                 </div>
                 <span className="shrink-0 text-sm font-semibold text-brand-700">
-                  {formatINR(product.price)}
+                  {formatPrice(product.price)}
                 </span>
               </Link>
             ))

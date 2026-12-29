@@ -40,6 +40,8 @@ export interface CategoryInfo {
   description: string;
   image: string;
   countLabel: string;
+  showInNavbar?: boolean;
+  productCount?: number;
 }
 
 export const CATEGORIES: CategoryInfo[] = [
@@ -199,6 +201,10 @@ export function formatINR(amount: number): string {
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+export function formatPrice(amount: number): string {
+  return amount > 0 ? formatINR(amount) : "Price on request";
 }
 
 export function getWhatsAppUrl(message: string, whatsappNumber: string = STORE_INFO.whatsappNumber): string {

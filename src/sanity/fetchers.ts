@@ -252,8 +252,18 @@ export async function getStorefrontData(): Promise<StorefrontData> {
         ),
       ]);
 
+    const products: Product[] = Array.isArray(rawProducts)
+      ? rawProducts
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .filter((p: any) => p.slug && p.name)
+          .map(mapSanityProduct)
+      : PRODUCTS;
+
+    const countByCategory = new Map<string, number>();
+    for (const p of products) countByCategory.set(p.category, (countByCategory.get(p.category) || 0) + 1);
+
     const categories: CategoryInfo[] =
-      Array.isArray(rawCategories) && rawCategories.length > 0
+      Array.isArray(rawCategories)
         ? rawCategories
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             .filter((c: any) => c.slug && c.name)
@@ -269,25 +279,15 @@ export async function getStorefrontData(): Promise<StorefrontData> {
                 "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80",
               countLabel: c.countLabel || "Explore",
               showInNavbar: c.showInNavbar !== false,
+              productCount: countByCategory.get(c.slug) || 0,
             }))
+            .filter((c: CategoryInfo) => (c.productCount ?? 0) > 0)
         : CATEGORIES;
 
-    const navbarCategories = categories
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .filter((c: any) => c.showInNavbar !== false)
-      .slice(0, 6);
-
-    const products: Product[] =
-      Array.isArray(rawProducts) && rawProducts.length > 0
-        ? rawProducts
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            .filter((p: any) => p.slug && p.name)
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            .map(mapSanityProduct)
-        : PRODUCTS;
+    const navbarCategories = categories.filter((c) => c.showInNavbar !== false).slice(0, 8);
 
     const vehicles: BikeBrand[] =
-      Array.isArray(rawVehicles) && rawVehicles.length > 0
+      Array.isArray(rawVehicles)
         ? rawVehicles
             // eslint-disable-next-line @typescript-eslint/null
             .filter((v: any) => v.slug && v.name)
@@ -301,7 +301,7 @@ export async function getStorefrontData(): Promise<StorefrontData> {
         : BIKE_BRANDS;
 
     const sections: HomeSectionConfig[] =
-      Array.isArray(rawSections) && rawSections.length > 0
+      Array.isArray(rawSections)
         ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
           rawSections.map((s: any) => ({
             id: s._id,
@@ -331,7 +331,7 @@ export async function getStorefrontData(): Promise<StorefrontData> {
       typeof v === "string" && v.trim() ? v : fallback;
 
     const brands: BrandPartner[] =
-      Array.isArray(rawBrands) && rawBrands.length > 0
+      Array.isArray(rawBrands)
         ? rawBrands
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             .filter((b: any) => typeof b.name === "string" && b.name.trim())

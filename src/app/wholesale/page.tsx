@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, Truck, Package, MessageCircle, CheckCircle2, Phone, Mail, ChevronRight } from "lucide-react";
-import { formatINR, getWhatsAppUrl, telHref } from "@/data/store";
+import { formatINR, getWhatsAppUrl, telHref, formatPrice } from "@/data/store";
 import { useStore } from "@/context/StoreContext";
 
 const BENEFITS = [
@@ -122,7 +122,7 @@ export default function WholesalePage() {
                     </td>
                     <td className="px-4 py-3 text-muted">{p.brand}</td>
                     <td className="px-4 py-3 text-muted">{formatINR(p.originalPrice ?? p.price)}</td>
-                    <td className="px-4 py-3 font-semibold text-brand-700">{formatINR(p.wholesalePrice)}</td>
+                    <td className="px-4 py-3 font-semibold text-brand-700">{formatPrice(p.wholesalePrice)}</td>
                     <td className="px-4 py-3 text-ink">{p.moq} pcs</td>
                   </tr>
                 ))}

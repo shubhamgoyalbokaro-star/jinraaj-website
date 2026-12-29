@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Heart, Star } from "lucide-react";
 import { Product, getDiscountPercent } from "@/data/catalog";
-import { formatINR } from "@/data/store";
+import { formatINR, formatPrice } from "@/data/store";
 import { useStore } from "@/context/StoreContext";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -70,7 +70,7 @@ export function ProductCard({ product }: { product: Product }) {
             <>
               <div className="flex flex-wrap items-baseline gap-x-1.5">
                 <span className="text-base font-semibold text-brand-700">
-                  {formatINR(product.wholesalePrice)}
+                  {formatPrice(product.wholesalePrice)}
                 </span>
                 <span className="text-xs text-muted">/ pc</span>
               </div>
@@ -79,7 +79,7 @@ export function ProductCard({ product }: { product: Product }) {
           ) : (
             <>
               <div className="flex flex-wrap items-baseline gap-x-1.5">
-                <span className="text-base font-semibold text-ink">{formatINR(product.price)}</span>
+                <span className="text-base font-semibold text-ink">{formatPrice(product.price)}</span>
                 {product.originalPrice && (
                   <span className="text-xs text-muted">
                     MRP <span className="line-through">{formatINR(product.originalPrice)}</span>

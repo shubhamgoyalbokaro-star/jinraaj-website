@@ -5,7 +5,7 @@ import Link from "next/link";
 import { X, ShieldCheck, Star } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { getDiscountPercent } from "@/data/catalog";
-import { formatINR } from "@/data/store";
+import { formatINR, formatPrice } from "@/data/store";
 
 export function QuickViewModal() {
   const { quickViewProduct, setQuickViewProduct, addToCart, setIsCartOpen, isWholesaleMode } =
@@ -66,7 +66,7 @@ export function QuickViewModal() {
             {isWholesaleMode ? (
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-xl font-semibold text-brand-700">
-                  {formatINR(quickViewProduct.wholesalePrice)}
+                  {formatPrice(quickViewProduct.wholesalePrice)}
                 </span>
                 <span className="text-xs text-muted">
                   / pc · MOQ {quickViewProduct.moq} pcs
@@ -76,7 +76,7 @@ export function QuickViewModal() {
               <>
                 <div className="flex flex-wrap items-baseline gap-2">
                   <span className="text-xl font-semibold text-ink">
-                    {formatINR(quickViewProduct.price)}
+                    {formatPrice(quickViewProduct.price)}
                   </span>
                   {quickViewProduct.originalPrice && (
                     <span className="text-sm text-muted">

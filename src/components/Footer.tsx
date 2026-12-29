@@ -6,44 +6,35 @@ import { Mail, Phone, Clock, MapPin } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { telHref } from "@/data/store";
 
-const HELMETS_BY_PRICE = [
-  { label: "Helmets under ₹1,500", max: 1500 },
-  { label: "Helmets under ₹2,000", max: 2000 },
-  { label: "Helmets under ₹3,000", max: 3000 },
-  { label: "Helmets under ₹15,000", max: 15000 },
-  { label: "Carbon helmets", max: 50000 },
-];
-
-const GEAR_BY_PRICE = [
-  { label: "Riding gloves under ₹2,000", href: "/shop?category=gloves&max=2000" },
-  { label: "Riding jackets under ₹6,000", href: "/shop?category=riding-gear&max=6000" },
-  { label: "Riding jackets under ₹10,000", href: "/shop?category=riding-gear&max=10000" },
-  { label: "Riding boots under ₹12,000", href: "/shop?category=boots&max=12000" },
-  { label: "GPS & CarPlay under ₹8,000", href: "/shop?category=gps-intercoms&max=8000" },
+const QUICK_LINKS = [
+  { label: "All products", href: "/shop" },
+  { label: "On sale", href: "/shop?sale=true" },
+  { label: "Dealer / bulk orders", href: "/wholesale" },
+  { label: "My wishlist", href: "/shop?wishlist=true" },
 ];
 
 export function Footer() {
-  const { categories, settings } = useStore();
+  const { categories, brands, settings } = useStore();
   return (
     <footer className="mt-8 bg-brand-700 text-white">
       <div className="border-b border-white/10">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wide">Helmets by Price</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-wide">Top Brands</h3>
             <ul className="mt-3 space-y-2 text-sm text-white/75">
-              {HELMETS_BY_PRICE.map((item) => (
-                <li key={item.label}>
-                  <Link href={`/shop?category=helmets&max=${item.max}`} className="hover:text-white">
-                    {item.label}
+              {brands.slice(0, 8).map((b) => (
+                <li key={b.name}>
+                  <Link href={`/shop?brand=${encodeURIComponent(b.name)}`} className="hover:text-white">
+                    {b.name}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wide">Riding Gear by Price</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-wide">Quick Links</h3>
             <ul className="mt-3 space-y-2 text-sm text-white/75">
-              {GEAR_BY_PRICE.map((item) => (
+              {QUICK_LINKS.map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className="hover:text-white">
                     {item.label}
@@ -55,7 +46,7 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wide">Shop Categories</h3>
             <ul className="mt-3 space-y-2 text-sm text-white/75">
-              {categories.slice(0, 6).map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.slug}>
                   <Link href={`/shop?category=${cat.slug}`} className="hover:text-white">
                     {cat.name}
@@ -79,8 +70,7 @@ export function Footer() {
             </div>
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
-            Genuine ISI and ECE certified helmets, riding gear and touring accessories for riders —
-            and authorised wholesale supply for dealers across India.
+            {settings.tagline}
           </p>
         </div>
 

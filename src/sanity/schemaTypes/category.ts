@@ -4,6 +4,8 @@ export const categoryType = defineType({
   name: "category",
   title: "Categories",
   type: "document",
+  description:
+    "A category appears on the website as soon as at least one product is assigned to it. To remove it from the website without deleting, untick “Active”.",
   fields: [
     defineField({
       name: "name",
@@ -60,6 +62,7 @@ export const categoryType = defineType({
       title: "Show in Top Navbar",
       type: "boolean",
       initialValue: true,
+      description: "Up to 8 categories fit in the top bar; the rest are under “All Categories”.",
     }),
     defineField({
       name: "active",
@@ -69,6 +72,11 @@ export const categoryType = defineType({
     }),
   ],
   preview: {
-    select: { title: "name", subtitle: "shortName", media: "image" },
+    select: { title: "name", subtitle: "shortName", media: "image", active: "active" },
+    prepare: ({ title, subtitle, media, active }) => ({
+      title,
+      subtitle: active === false ? `${subtitle} · Hidden` : subtitle,
+      media,
+    }),
   },
 });

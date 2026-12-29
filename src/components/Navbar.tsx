@@ -64,7 +64,7 @@ export function Navbar() {
           className="mx-auto hidden h-11 w-full max-w-md items-center gap-2.5 rounded border border-line bg-mist px-4 text-left text-sm text-muted transition hover:border-brand-200 md:flex"
         >
           <Search className="h-4 w-4 text-brand-700" />
-          Search helmets, gloves, jackets...
+          Search products, brands, categories...
         </button>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
