@@ -76,10 +76,29 @@ export function ProductDetailClient({
     if (openCart) setIsCartOpen(true);
   };
 
-  const whatsappMessage =
-    buyMode === "wholesale"
-      ? `Hi JinRaaj! I need a wholesale quote:\nProduct: ${product.name}\nQuantity: ${quantity} pcs\nVariant: ${selectedSize} / ${selectedColor}`
-      : `Hi JinRaaj! I want to order:\nProduct: ${product.name}\nSize: ${selectedSize}\nColour: ${selectedColor}\nQty: ${quantity}\nPrice: ${formatINR(product.price)}`;
+  const siteOrigin =
+    typeof window !== "undefined" && window.location.origin
+      ? window.location.origin
+      : "https://jinraaj-website-we37.vercel.app";
+  const productUrl = `${siteOrigin}/product/${product.slug}`;
+  const unitPrice = buyMode === "wholesale" ? product.wholesalePrice : product.price;
+  const priceLine =
+    unitPrice > 0
+      ? `💰 *Qty:* ${quantity} × ${formatINR(unitPrice)} = *${formatINR(unitPrice * quantity)}*`
+      : `💰 *Qty:* ${quantity} — _Price on request_`;
+
+  const whatsappMessage = [
+    `╔══════════════════════╗`,
+    `  🛍️ *${settings.brandName}*`,
+    `  ✨ *${buyMode === "wholesale" ? "WHOLESALE QUOTE REQUEST" : "PRODUCT ORDER REQUEST"}*`,
+    `╚══════════════════════╝`,
+    `▪ *${product.name}*`,
+    `   🏷️ ${product.brand} · ${selectedSize} · ${selectedColor}`,
+    `   ${priceLine}`,
+    `   🔗 ${productUrl}`,
+    `────────────────────────`,
+    `🙏 Please confirm availability & pricing.`,
+  ].join("\n");
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
