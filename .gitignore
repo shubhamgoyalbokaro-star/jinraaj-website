@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+.next/
+out/
+dist/
+
+# Local env (keep secrets off GitHub — .env.example stays committed)
+.env.local
+.env*.local
+.env
+!.env.example
+
+# Vercel / logs / misc
+.vercel/
+*.log
+.DS_Store
