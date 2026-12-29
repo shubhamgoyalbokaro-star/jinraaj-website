@@ -14,6 +14,7 @@ export function CartDrawer() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerCity, setCustomerCity] = useState("");
   const [customerNote, setCustomerNote] = useState("");
+  const [orderId, setOrderId] = useState("");
 
   if (!isCartOpen) return null;
 
@@ -31,7 +32,6 @@ export function CartDrawer() {
   const progressPercent = Math.min(100, (cartSubtotal / Math.max(1, settings.freeShippingThreshold)) * 100);
 
   const buildWhatsAppOrderCard = () => {
-    const orderId = `JR-${Date.now().toString().slice(-6)}`;
     const dateStr = new Date().toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
@@ -95,10 +95,12 @@ export function CartDrawer() {
     return sections.join("\n");
   };
 
-  const handleSendWhatsApp = () => {
-    const url = getWhatsAppUrl(buildWhatsAppOrderCard(), settings.whatsappNumber);
-    window.open(url, "_blank", "noopener,noreferrer");
-    setStep("sent");
+  const whatsappOrderUrl =
+    step === "cart" ? "" : getWhatsAppUrl(buildWhatsAppOrderCard(), settings.whatsappNumber);
+
+  const goToDetails = () => {
+    setOrderId(`JR-${Date.now().toString().slice(-6)}`);
+    setStep("details");
   };
 
   return (
@@ -151,6 +153,15 @@ export function CartDrawer() {
                 confirm stock &amp; pricing right away.
               </p>
               <div className="mt-6 flex flex-col gap-2 w-full max-w-xs">
+                <a
+                  href={whatsappOrderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#25D366] py-2.5 text-sm font-semibold text-white hover:bg-[#1ebe5d]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp didn&apos;t open? Tap here
+                </a>
                 <button
                   onClick={() => {
                     clearCart();
@@ -325,7 +336,7 @@ export function CartDrawer() {
                 <p className="text-xs text-muted">No online payment — confirm directly on WhatsApp</p>
                 <div className="mt-4 grid gap-2">
                   <button
-                    onClick={() => setStep("details")}
+                    onClick={goToDetails}
                     className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#25D366] py-3 text-sm font-semibold text-white transition hover:bg-[#1ebe5d]"
                   >
                     <MessageCircle className="h-4 w-4" />
@@ -334,13 +345,16 @@ export function CartDrawer() {
                 </div>
               </>
             ) : (
-              <button
-                onClick={handleSendWhatsApp}
+              <a
+                href={whatsappOrderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setTimeout(() => setStep("sent"), 400)}
                 className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#25D366] py-3 text-sm font-semibold text-white transition hover:bg-[#1ebe5d]"
               >
                 <MessageCircle className="h-4 w-4" />
                 Open WhatsApp &amp; Send Order Card
-              </button>
+              </a>
             )}
           </div>
         )}
