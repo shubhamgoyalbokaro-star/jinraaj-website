@@ -1,8 +1,6 @@
-export const sanityApiVersion =
-  process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2025-01-01";
+export const sanityApiVersion = "2025-01-01";
 
-export const sanityDataset =
-  process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+export const sanityDataset = "production";
 
-export const sanityProjectId =
-  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "w5oj99fe";
+// Not read from env: the Sanity–Vercel integration sets NEXT_PUBLIC_SANITY_PROJECT_ID to an empty project.
+export const sanityProjectId = "w5oj99fe";
