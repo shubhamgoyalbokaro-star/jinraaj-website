@@ -37,45 +37,59 @@ export function CartDrawer() {
       month: "short",
       year: "numeric",
     });
+    const siteOrigin =
+      typeof window !== "undefined" && window.location.origin
+        ? window.location.origin
+        : "https://jinraaj-website-we37.vercel.app";
 
     const itemLines = cart.map((item, idx) => {
       const unitPrice = item.isWholesale ? item.product.wholesalePrice : item.product.price;
       const lineTotal = unitPrice * item.quantity;
       const variant = [item.selectedSize, item.selectedColor]
         .filter((v) => v && v !== "Standard" && v !== "Universal Fit")
-        .join(" / ");
-      const modeTag = item.isWholesale ? " _(Wholesale)_" : "";
+        .join(" · ");
+      const modeTag = item.isWholesale ? " 🏷️ _Wholesale_" : "";
       const priceLine =
         unitPrice > 0
-          ? `   Qty: *${item.quantity}* × ${formatINR(unitPrice)} = *${formatINR(lineTotal)}*`
-          : `   Qty: *${item.quantity}* — _Price on request_`;
+          ? `   💰 Qty: *${item.quantity}* × ${formatINR(unitPrice)} = *${formatINR(lineTotal)}*`
+          : `   💰 Qty: *${item.quantity}* — _Price on request_`;
+      const productUrl = `${siteOrigin}/product/${item.product.slug}`;
 
       return [
-        `*${idx + 1}. ${item.product.name}*${modeTag}`,
-        `   Brand: ${item.product.brand}${variant ? ` · ${variant}` : ""}`,
+        `▪ *${idx + 1}. ${item.product.name}*${modeTag}`,
+        `   🏷️ ${item.product.brand}${variant ? ` · ${variant}` : ""}`,
         priceLine,
+        `   🔗 ${productUrl}`,
       ].join("\n");
     });
 
     const customerLines = [
-      customerName.trim() ? `• Name: *${customerName.trim()}*` : null,
-      customerPhone.trim() ? `• Phone: ${customerPhone.trim()}` : null,
-      customerCity.trim() ? `• City / Address: ${customerCity.trim()}` : null,
-      customerNote.trim() ? `• Note: ${customerNote.trim()}` : null,
+      customerName.trim() ? `👤 *Name:* ${customerName.trim()}` : null,
+      customerPhone.trim() ? `📞 *Phone:* ${customerPhone.trim()}` : null,
+      customerCity.trim() ? `📍 *Address:* ${customerCity.trim()}` : null,
+      customerNote.trim() ? `📝 *Note:* ${customerNote.trim()}` : null,
     ].filter(Boolean);
 
     const sections = [
-      `🛒 *NEW ORDER REQUEST — ${settings.brandName}*`,
-      `Order Ref: *#${orderId}* · ${dateStr}`,
-      `━━━━━━━━━━━━━━━━━━━━`,
-      `*ITEMS (${totalQty} ${totalQty === 1 ? "pc" : "pcs"})*`,
+      `╔══════════════════════╗`,
+      `  🛍️ *${settings.brandName}*`,
+      `  ✨ *NEW ORDER REQUEST*`,
+      `╚══════════════════════╝`,
+      `🧾 *Order Ref:* #${orderId}`,
+      `📅 *Date:* ${dateStr}`,
+      `────────────────────────`,
+      `📦 *ORDER ITEMS (${totalQty} ${totalQty === 1 ? "pc" : "pcs"})*`,
+      ``,
       itemLines.join("\n\n"),
-      `━━━━━━━━━━━━━━━━━━━━`,
+      `────────────────────────`,
       cartSubtotal > 0
-        ? `*Estimated Total: ${formatINR(cartSubtotal)}*${hasUnpricedItems ? " _(+ unpriced items)_" : ""}`
-        : `*Total: Please share quote*`,
-      ...(customerLines.length > 0 ? [`\n*CUSTOMER DETAILS*`, ...customerLines] : []),
-      `\nPlease confirm stock availability & payment details. Thank you!`,
+        ? `💵 *ESTIMATED TOTAL: ${formatINR(cartSubtotal)}*${hasUnpricedItems ? "\n_(+ items with price on request)_" : ""}`
+        : `💵 *TOTAL: Please share quote*`,
+      ...(customerLines.length > 0
+        ? [`────────────────────────`, `🚚 *CUSTOMER DETAILS*`, ...customerLines]
+        : []),
+      `────────────────────────`,
+      `🙏 Please confirm stock availability & payment details.`,
     ];
 
     return sections.join("\n");
