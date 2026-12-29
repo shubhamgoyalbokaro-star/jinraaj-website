@@ -51,11 +51,29 @@ export const productType = defineType({
       validation: (r) => r.required().error("Pick a category so the product shows in the right section."),
     }),
     defineField({
+      name: "subcategoryRef",
+      title: "Subcategory",
+      type: "reference",
+      to: [{ type: "subcategory" }],
+      weak: true,
+      group: "basics",
+      description: "Only subcategories of the chosen category are listed. Create new ones under Subcategories.",
+      options: {
+        filter: ({ document }) => {
+          const categoryId = (document?.category as { _ref?: string } | undefined)?._ref;
+          return categoryId
+            ? { filter: "category._ref == $categoryId", params: { categoryId } }
+            : { filter: "true" };
+        },
+        disableNew: false,
+      },
+    }),
+    defineField({
       name: "subcategory",
-      title: "Subcategory / Type",
+      title: "Type Label (old)",
       type: "string",
       group: "basics",
-      description: "e.g. Full-Face Helmets, Switches, Brakes, EV Chargers",
+      hidden: true,
     }),
     defineField({
       name: "brand",
@@ -298,14 +316,15 @@ export const productType = defineType({
       title: "name",
       brand: "brand.name",
       category: "category.shortName",
+      sub: "subcategoryRef.name",
       price: "price",
       media: "image",
       published: "published",
     },
-    prepare({ title, brand, category, price, media, published }) {
+    prepare({ title, brand, category, sub, price, media, published }) {
       const parts = [
         brand,
-        category,
+        sub ? `${category} › ${sub}` : category,
         price ? `₹${price}` : "No price",
         published === false ? "Hidden" : null,
       ].filter(Boolean);

@@ -111,6 +111,17 @@ export function ProductDetailClient({
           {categoryName}
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
+        {product.subcategorySlug && (
+          <>
+            <Link
+              href={`/shop?category=${product.category}&sub=${product.subcategorySlug}`}
+              className="hover:text-brand-700"
+            >
+              {product.subcategory}
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </>
+        )}
         <span className="line-clamp-1 text-ink">{product.name}</span>
       </nav>
 

@@ -11,6 +11,7 @@ export interface Product {
   brand: string;
   category: string;
   subcategory: string;
+  subcategorySlug?: string;
   price: number;
   originalPrice?: number;
   wholesalePrice: number;

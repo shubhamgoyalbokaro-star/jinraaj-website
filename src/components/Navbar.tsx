@@ -129,15 +129,25 @@ export function Navbar() {
                 All Categories
                 <ChevronDown className="h-4 w-4" />
               </Link>
-              <div className="invisible absolute left-0 top-full z-50 w-64 rounded-card border border-line bg-white p-2 opacity-0 shadow-lift transition group-hover:visible group-hover:opacity-100">
+              <div className="invisible absolute left-0 top-full z-50 max-h-[70vh] w-72 overflow-y-auto rounded-card border border-line bg-white p-2 opacity-0 shadow-lift transition group-hover:visible group-hover:opacity-100">
                 {categories.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    href={`/shop?category=${cat.slug}`}
-                    className="block rounded px-3 py-2 text-sm text-ink hover:bg-brand-50 hover:text-brand-700"
-                  >
-                    {cat.name}
-                  </Link>
+                  <div key={cat.slug} className="py-0.5">
+                    <Link
+                      href={`/shop?category=${cat.slug}`}
+                      className="block rounded px-3 py-2 text-sm font-semibold text-ink hover:bg-brand-50 hover:text-brand-700"
+                    >
+                      {cat.name}
+                    </Link>
+                    {cat.subcategories?.map((sub) => (
+                      <Link
+                        key={sub.slug}
+                        href={`/shop?category=${cat.slug}&sub=${sub.slug}`}
+                        className="block rounded py-1.5 pl-6 pr-3 text-[13px] text-muted hover:bg-brand-50 hover:text-brand-700"
+                      >
+                        {sub.name}
+                      </Link>
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
@@ -173,14 +183,29 @@ export function Navbar() {
         <div className="border-t border-line bg-white px-4 pb-5 pt-3 lg:hidden">
           <div className="divide-y divide-line">
             {categories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/shop?category=${cat.slug}`}
-                onClick={() => setMobileOpen(false)}
-                className="block py-3 text-sm font-medium text-ink"
-              >
-                {cat.name}
-              </Link>
+              <div key={cat.slug} className="py-1">
+                <Link
+                  href={`/shop?category=${cat.slug}`}
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-2 text-sm font-medium text-ink"
+                >
+                  {cat.name}
+                </Link>
+                {(cat.subcategories?.length ?? 0) > 0 && (
+                  <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2">
+                    {cat.subcategories!.map((sub) => (
+                      <Link
+                        key={sub.slug}
+                        href={`/shop?category=${cat.slug}&sub=${sub.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="shrink-0 rounded-full border border-line px-3 py-1 text-xs text-ink"
+                      >
+                        {sub.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
           <div className="mt-4 flex items-center justify-between rounded bg-mist px-3 py-2.5">

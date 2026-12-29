@@ -8,6 +8,7 @@ import {
   type CategoryInfo,
   type BikeBrand,
   type StoreSettings,
+  type SubcategoryInfo,
 } from "@/data/store";
 import { PRODUCTS, type Product } from "@/data/catalog";
 import { EV_SLUGS, classifyLegacyProduct, cleanDisplayName, parseMrpFromName } from "./legacy";
@@ -94,8 +95,16 @@ function mapSanityProduct(p: any): Product {
     typeof p.category === "string" && p.category && !p.category.startsWith("{")
       ? p.category
       : classified.category;
-  const subcategory: string =
-    typeof p.subcategory === "string" && p.subcategory ? p.subcategory : classified.subcategory;
+  const linkedSub =
+    p.subcategoryInfo && p.subcategoryInfo.active !== false && p.subcategoryInfo.slug ? p.subcategoryInfo : null;
+  const subcategory: string = linkedSub
+    ? String(linkedSub.name)
+    : p.subcategoryRefId
+      ? ""
+      : typeof p.subcategory === "string" && p.subcategory
+        ? p.subcategory
+        : classified.subcategory;
+  const subcategorySlug: string = linkedSub ? String(linkedSub.slug) : "";
 
   const isHelmet = category === "helmets";
   const isEV = category === "ev-parts";
@@ -176,6 +185,7 @@ function mapSanityProduct(p: any): Product {
     brand,
     category,
     subcategory,
+    subcategorySlug,
     price,
     originalPrice,
     wholesalePrice,
@@ -205,7 +215,7 @@ function mapSanityProduct(p: any): Product {
 
 export async function getStorefrontData(): Promise<StorefrontData> {
   try {
-    const [rawCategories, rawProducts, rawVehicles, rawSections, rawSettings, rawBrands] =
+    const [rawCategories, rawProducts, rawVehicles, rawSections, rawSettings, rawBrands, rawSubcategories] =
       await Promise.all([
         sanityClient.fetch(
           `*[_type == "category" && active != false] | order(order asc, name asc) {
@@ -218,6 +228,8 @@ export async function getStorefrontData(): Promise<StorefrontData> {
           `*[_type == "product" && inStock != false && published != false] | order(_createdAt desc) {
             "_id": _id, "slug": slug.current, name, brand, "brandRefName": brand->name,
             "category": category->slug.current, subcategory,
+            "subcategoryRefId": subcategoryRef._ref,
+            "subcategoryInfo": subcategoryRef->{ "slug": slug.current, name, active },
             price, originalPrice, wholesalePrice, wholesaleMoq, moq, rating, reviewCount,
             image, imageUrl, badge, certifications, badges, features, sizes, colors,
             compatibleBikes, specs, description, collections, inStock,
@@ -250,6 +262,13 @@ export async function getStorefrontData(): Promise<StorefrontData> {
           {},
           { next: { revalidate: 60 } }
         ),
+        sanityClient.fetch(
+          `*[_type == "subcategory" && active != false] | order(order asc, name asc) {
+            "slug": slug.current, name, "category": category->slug.current
+          }`,
+          {},
+          { next: { revalidate: 60 } }
+        ),
       ]);
 
     const products: Product[] = Array.isArray(rawProducts)
@@ -260,7 +279,27 @@ export async function getStorefrontData(): Promise<StorefrontData> {
       : PRODUCTS;
 
     const countByCategory = new Map<string, number>();
-    for (const p of products) countByCategory.set(p.category, (countByCategory.get(p.category) || 0) + 1);
+    const countBySubcategory = new Map<string, number>();
+    for (const p of products) {
+      countByCategory.set(p.category, (countByCategory.get(p.category) || 0) + 1);
+      if (p.subcategorySlug) {
+        const key = `${p.category}/${p.subcategorySlug}`;
+        countBySubcategory.set(key, (countBySubcategory.get(key) || 0) + 1);
+      }
+    }
+    const subcategoriesFor = (categorySlug: string): SubcategoryInfo[] =>
+      Array.isArray(rawSubcategories)
+        ? rawSubcategories
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .filter((s: any) => s.category === categorySlug && s.slug && s.name)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .map((s: any) => ({
+              slug: s.slug,
+              name: s.name,
+              productCount: countBySubcategory.get(`${categorySlug}/${s.slug}`) || 0,
+            }))
+            .filter((s: SubcategoryInfo) => s.productCount > 0)
+        : [];
 
     const categories: CategoryInfo[] =
       Array.isArray(rawCategories)
@@ -280,6 +319,7 @@ export async function getStorefrontData(): Promise<StorefrontData> {
               countLabel: c.countLabel || "Explore",
               showInNavbar: c.showInNavbar !== false,
               productCount: countByCategory.get(c.slug) || 0,
+              subcategories: subcategoriesFor(c.slug),
             }))
             .filter((c: CategoryInfo) => (c.productCount ?? 0) > 0)
         : CATEGORIES;

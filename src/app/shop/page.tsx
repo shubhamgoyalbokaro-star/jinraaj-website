@@ -25,7 +25,8 @@ function ShopCatalogInner() {
   const router = useRouter();
   const { wishlist, isWholesaleMode, categories, products, vehicles } = useStore();
 
-  const [category, setCategory] = useState("all");
+  const [category, setCategoryState] = useState("all");
+  const [subcategory, setSubcategory] = useState("all");
   const [brand, setBrand] = useState("all");
   const [bike, setBike] = useState("all");
   const [wishlistOnly, setWishlistOnly] = useState(false);
@@ -34,8 +35,14 @@ function ShopCatalogInner() {
   const [sortBy, setSortBy] = useState("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const setCategory = (slug: string) => {
+    setCategoryState(slug);
+    setSubcategory("all");
+  };
+
   useEffect(() => {
-    setCategory(searchParams.get("category") || "all");
+    setCategoryState(searchParams.get("category") || "all");
+    setSubcategory(searchParams.get("sub") || "all");
     setBrand(searchParams.get("brand") || "all");
     setBike(searchParams.get("bike") || "all");
     setWishlistOnly(searchParams.get("wishlist") === "true");
@@ -50,6 +57,7 @@ function ShopCatalogInner() {
     const priceOf = (p: (typeof products)[number]) => (isWholesaleMode ? p.wholesalePrice : p.price);
     return products.filter((p) => {
       if (category !== "all" && p.category !== category) return false;
+      if (subcategory !== "all" && p.subcategorySlug !== subcategory) return false;
       if (brand !== "all" && p.brand.toLowerCase() !== brand.toLowerCase()) return false;
       if (bike !== "all" && !p.compatibleBikes.includes(bike) && !p.compatibleBikes.includes("universal"))
         return false;
@@ -64,10 +72,11 @@ function ShopCatalogInner() {
         return getDiscountPercent(b.price, b.originalPrice) - getDiscountPercent(a.price, a.originalPrice);
       return 0;
     });
-  }, [category, brand, bike, wishlistOnly, saleOnly, maxPrice, sortBy, wishlist, isWholesaleMode, products]);
+  }, [category, subcategory, brand, bike, wishlistOnly, saleOnly, maxPrice, sortBy, wishlist, isWholesaleMode, products]);
 
   const resetFilters = () => {
     setCategory("all");
+    setSubcategory("all");
     setBrand("all");
     setBike("all");
     setWishlistOnly(false);
@@ -78,13 +87,18 @@ function ShopCatalogInner() {
   };
 
   const activeCategory = categories.find((c) => c.slug === category);
+  const subcategoryOptions = activeCategory?.subcategories ?? [];
+  const activeSubcategory = subcategoryOptions.find((s) => s.slug === subcategory);
   const activeBike = vehicles.find((b) => b.slug === bike);
   const heading = wishlistOnly
     ? "My Wishlist"
-    : activeCategory?.name ?? (activeBike ? `${activeBike.name} Accessories` : brand !== "all" ? brand : "All Accessories");
+    : activeSubcategory?.name ??
+      activeCategory?.name ??
+      (activeBike ? `${activeBike.name} Accessories` : brand !== "all" ? brand : "All Accessories");
 
   const chips = [
     category !== "all" && { label: activeCategory?.shortName ?? category, clear: () => setCategory("all") },
+    subcategory !== "all" && { label: activeSubcategory?.name ?? subcategory, clear: () => setSubcategory("all") },
     brand !== "all" && { label: brand, clear: () => setBrand("all") },
     bike !== "all" && { label: activeBike?.name ?? bike, clear: () => setBike("all") },
     maxPrice < PRICE_CEILING && { label: `Under ${formatINR(maxPrice)}`, clear: () => setMaxPrice(PRICE_CEILING) },
@@ -107,6 +121,14 @@ function ShopCatalogInner() {
           Home
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
+        {activeCategory && activeSubcategory ? (
+          <>
+            <button onClick={() => setSubcategory("all")} className="hover:text-brand-700">
+              {activeCategory.shortName}
+            </button>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </>
+        ) : null}
         <span className="text-ink">{heading}</span>
       </nav>
 
@@ -139,6 +161,34 @@ function ShopCatalogInner() {
         </div>
       </div>
 
+      {subcategoryOptions.length > 0 && (
+        <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
+          <button
+            onClick={() => setSubcategory("all")}
+            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
+              subcategory === "all"
+                ? "border-brand-700 bg-brand-700 text-white"
+                : "border-line bg-white text-ink hover:border-brand-700 hover:text-brand-700"
+            }`}
+          >
+            All {activeCategory?.shortName}
+          </button>
+          {subcategoryOptions.map((s) => (
+            <button
+              key={s.slug}
+              onClick={() => setSubcategory(s.slug)}
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
+                subcategory === s.slug
+                  ? "border-brand-700 bg-brand-700 text-white"
+                  : "border-line bg-white text-ink hover:border-brand-700 hover:text-brand-700"
+              }`}
+            >
+              {s.name} <span className="opacity-70">({s.productCount})</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {chips.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {chips.map((chip) => (
@@ -165,10 +215,29 @@ function ShopCatalogInner() {
               All
             </button>
             {categories.map((c) => (
-              <button key={c.slug} onClick={() => setCategory(c.slug)} className={radioClass(category === c.slug)}>
-                {dot(category === c.slug)}
-                {c.shortName}
-              </button>
+              <div key={c.slug}>
+                <button onClick={() => setCategory(c.slug)} className={radioClass(category === c.slug)}>
+                  {dot(category === c.slug)}
+                  {c.shortName}
+                  <span className="ml-auto text-xs text-muted">{c.productCount}</span>
+                </button>
+                {category === c.slug && (c.subcategories?.length ?? 0) > 0 && (
+                  <div className="mb-1 ml-6 border-l border-line pl-3">
+                    {c.subcategories!.map((s) => (
+                      <button
+                        key={s.slug}
+                        onClick={() => setSubcategory(subcategory === s.slug ? "all" : s.slug)}
+                        className={`flex w-full items-center justify-between py-1 text-left text-[13px] transition ${
+                          subcategory === s.slug ? "font-semibold text-brand-700" : "text-muted hover:text-brand-700"
+                        }`}
+                      >
+                        <span>{s.name}</span>
+                        <span className="text-xs">{s.productCount}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </FilterGroup>
 

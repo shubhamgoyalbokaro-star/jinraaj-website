@@ -42,6 +42,13 @@ export interface CategoryInfo {
   countLabel: string;
   showInNavbar?: boolean;
   productCount?: number;
+  subcategories?: SubcategoryInfo[];
+}
+
+export interface SubcategoryInfo {
+  slug: string;
+  name: string;
+  productCount: number;
 }
 
 export const CATEGORIES: CategoryInfo[] = [
