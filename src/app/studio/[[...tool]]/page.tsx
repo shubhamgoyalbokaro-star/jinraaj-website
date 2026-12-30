@@ -1,5 +1,6 @@
 "use client";
 
+import "@/sanity/polyfills";
 import { NextStudio } from "next-sanity/studio";
 import config from "../../../../sanity.config";
 
