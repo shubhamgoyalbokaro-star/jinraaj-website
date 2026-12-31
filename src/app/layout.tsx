@@ -1,9 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
 import { StorefrontShell } from "@/components/StorefrontShell";
 import { getStorefrontData } from "@/sanity/fetchers";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
 
 const poppins = Poppins({
   subsets: ["latin"],

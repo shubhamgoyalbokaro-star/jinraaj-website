@@ -17,7 +17,7 @@ export default async function HomePage() {
   const { categories, products, sections, settings, brands } = await getStorefrontData();
 
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col">
       {sections.map((section) => {
         switch (section.sectionType) {
           case "hero":

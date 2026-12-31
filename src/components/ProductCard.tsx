@@ -16,7 +16,7 @@ export function ProductCard({ product }: { product: Product }) {
   const isFavourite = product.collections.includes("trending");
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-card border border-line bg-white transition hover:shadow-lift">
+    <div className="group flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-white transition hover:shadow-lift">
       <div className="relative aspect-square overflow-hidden bg-surface">
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
           <img
@@ -48,10 +48,10 @@ export function ProductCard({ product }: { product: Product }) {
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col p-3.5">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="font-semibold uppercase tracking-wide text-muted">{product.brand}</span>
-          <span className="inline-flex items-center gap-0.5 text-ink">
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
+        <div className="flex items-center justify-between gap-1 text-[11px]">
+          <span className="truncate font-semibold uppercase tracking-wide text-muted">{product.brand}</span>
+          <span className="inline-flex shrink-0 items-center gap-0.5 text-ink">
             <Star className="h-3 w-3 fill-[#FFA500] text-[#FFA500]" />
             {product.rating}
             <span className="text-muted">({product.reviewCount})</span>
@@ -94,20 +94,20 @@ export function ProductCard({ product }: { product: Product }) {
           )}
         </div>
 
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-3.5">
+        <div className="mt-auto grid grid-cols-1 gap-1.5 pt-3 sm:grid-cols-2 sm:gap-2 sm:pt-3.5">
           <button
             onClick={() =>
               needsVariant && !isWholesaleMode
                 ? setQuickViewProduct(product)
                 : addToCart(product, { wholesale: isWholesaleMode })
             }
-            className="rounded border border-brand-700 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-700 hover:text-white"
+            className="rounded border border-brand-700 px-2 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-700 hover:text-white"
           >
             {isWholesaleMode ? "Add bulk" : needsVariant ? "Select Size" : "Add to cart"}
           </button>
           <Link
             href={`/product/${product.slug}`}
-            className="rounded bg-brand-700 py-2 text-center text-xs font-semibold text-white transition hover:bg-brand-800"
+            className="rounded bg-brand-700 px-2 py-2 text-center text-xs font-semibold text-white transition hover:bg-brand-800"
           >
             View details
           </Link>

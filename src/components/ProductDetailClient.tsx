@@ -162,7 +162,8 @@ export function ProductDetailClient({
             </button>
             <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-brand-700 shadow-card">
               <Maximize2 className="h-3.5 w-3.5" />
-              Hover or click to zoom
+              <span className="sm:hidden">Tap to zoom</span>
+              <span className="hidden sm:inline">Hover or click to zoom</span>
             </span>
           </div>
           {colorImages.length > 0 && (

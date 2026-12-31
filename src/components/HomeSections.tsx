@@ -121,7 +121,7 @@ export function CuratedCollections({ title = "Shop 2-Wheeler & EV Gear" }: { tit
   if (tabs.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12">
+    <section className="mx-auto w-full max-w-7xl px-4 py-12">
       <div className="flex items-end justify-between gap-4">
         <h2 className="section-title">{title}</h2>
         <Link href="/shop" className="text-sm font-medium text-brand-700 hover:underline">

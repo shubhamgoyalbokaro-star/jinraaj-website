@@ -5,12 +5,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background-color: #ffffff;
     color: #2a2b2a;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {
