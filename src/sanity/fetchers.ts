@@ -4,6 +4,8 @@ import {
   BIKE_BRANDS,
   BRAND_PARTNERS,
   STORE_INFO,
+  mapsEmbedUrl,
+  mapsSearchUrl,
   type BrandPartner,
   type CategoryInfo,
   type BikeBrand,
@@ -247,7 +249,8 @@ export async function getStorefrontData(): Promise<StorefrontData> {
         ),
         sanityClient.fetch(
           `*[_type == "homeSection" && enabled != false] | order(order asc) {
-            "_id": _id, title, subtitle, sectionType, collectionTag, ctaLabel, ctaHref, slides
+            "_id": _id, title, subtitle, sectionType, collectionTag, ctaLabel, ctaHref, slides,
+            "categorySlug": category->slug.current
           }`,
           {},
           { next: { revalidate: 60 } }
@@ -348,9 +351,9 @@ export async function getStorefrontData(): Promise<StorefrontData> {
             title: s.title,
             subtitle: s.subtitle,
             sectionType: s.sectionType,
-            collectionTag: s.collectionTag,
+            collectionTag: s.categorySlug || s.collectionTag,
             ctaLabel: s.ctaLabel,
-            ctaHref: s.ctaHref,
+            ctaHref: s.ctaHref || (s.categorySlug ? `/shop?category=${s.categorySlug}` : undefined),
             slides: Array.isArray(s.slides)
               ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 s.slides.map((sl: any) => ({
@@ -419,9 +422,21 @@ export async function getStorefrontData(): Promise<StorefrontData> {
       const whatsappDigits = (splitNumbers(rawSettings.whatsapp ?? rawSettings.whatsappNumber)[0] ?? "")
         .replace(/\D/g, "");
       const seo = rawSettings.seo && typeof rawSettings.seo === "object" ? rawSettings.seo : {};
+      const address = normalizeAddress(rawSettings.address);
+      const legalName = strOr(rawSettings.legalName, STORE_INFO.legalName);
+      const geo = rawSettings.geo && typeof rawSettings.geo === "object" ? rawSettings.geo : {};
+      const hasGeo =
+        typeof geo.lat === "number" && typeof geo.lng === "number" && (geo.lat !== 0 || geo.lng !== 0);
+      const mapQuery = hasGeo ? `${geo.lat},${geo.lng}` : address.replace(/\s+—.*$/, "");
+      const rawLine2 = rawSettings.address && typeof rawSettings.address === "object" ? rawSettings.address.line2 : "";
+      const shortAddress = isRealText(rawSettings.location)
+        ? rawSettings.location.replace(/,?\s*India\s*$/i, "")
+        : isRealText(rawLine2)
+          ? rawLine2
+          : STORE_INFO.shortAddress;
       settings = {
         brandName: STORE_INFO.brandName,
-        legalName: strOr(rawSettings.legalName, STORE_INFO.legalName),
+        legalName,
         tagline: strOr(rawSettings.tagline, STORE_INFO.tagline),
         phonePrimary: phones[0] ? formatIndianPhone(phones[0]) : STORE_INFO.phonePrimary,
         phoneSecondary:
@@ -438,7 +453,10 @@ export async function getStorefrontData(): Promise<StorefrontData> {
             : whatsappDigits || STORE_INFO.whatsappNumber,
         email: strOr(rawSettings.email, STORE_INFO.email),
         hours: strOr(rawSettings.businessHours ?? rawSettings.hours, STORE_INFO.hours),
-        address: normalizeAddress(rawSettings.address),
+        address,
+        shortAddress,
+        mapUrl: isRealText(rawSettings.mapLink) ? rawSettings.mapLink : mapsSearchUrl(mapQuery),
+        mapEmbedUrl: mapsEmbedUrl(mapQuery),
         gst: isRealText(rawSettings.gst) ? rawSettings.gst : "",
         freeShippingThreshold:
           typeof rawSettings.freeShippingThreshold === "number"

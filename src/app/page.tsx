@@ -4,6 +4,7 @@ import { ShieldCheck, Truck, BadgeCheck, Headphones, Building2, MessageCircle } 
 import { formatINR, getWhatsAppUrl } from "@/data/store";
 import { getStorefrontData } from "@/sanity/fetchers";
 import { ProductCard } from "@/components/ProductCard";
+import type { Product } from "@/data/catalog";
 import { CuratedCollections, HeroCarousel, ShopByBikeSection } from "@/components/HomeSections";
 
 const trustPoints = (freeShippingThreshold: number) => [
@@ -13,12 +14,75 @@ const trustPoints = (freeShippingThreshold: number) => [
   { icon: Headphones, title: "Rider & Dealer Support", text: "Call or WhatsApp us" },
 ];
 
+type FeaturedRowProps = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  ctaHref: string;
+  ctaLabel?: string;
+  items: Product[];
+};
+
+function FeaturedRow({ title, subtitle, ctaHref, ctaLabel, items }: FeaturedRowProps) {
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 py-12">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="section-title">{title}</h2>
+          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+        </div>
+        <Link href={ctaHref} className="shrink-0 text-sm font-medium text-brand-700 hover:underline">
+          {ctaLabel || "View all"}
+        </Link>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {items.slice(0, 4).map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default async function HomePage() {
   const { categories, products, sections, settings, brands } = await getStorefrontData();
 
+  const rowItemsFor = (tag: string) =>
+    products.filter((p) => p.collections.includes(tag) || p.category === tag);
+
+  const coveredCategories = new Set(
+    sections
+      .filter((s) => s.sectionType === "featuredRow" && s.collectionTag)
+      .map((s) => s.collectionTag as string)
+  );
+  const autoRows: FeaturedRowProps[] = categories
+    .filter((c) => !coveredCategories.has(c.slug))
+    .map((c) => ({
+      id: `auto-${c.slug}`,
+      title: c.name,
+      subtitle: c.description,
+      ctaHref: `/shop?category=${c.slug}`,
+      items: products.filter((p) => p.category === c.slug),
+    }))
+    .filter((row) => row.items.length > 0);
+
+  const lastRowIndex = sections.map((s) => s.sectionType).lastIndexOf("featuredRow");
+  const categoriesIndex = sections.findIndex((s) => s.sectionType === "categories");
+  const autoRowsAfter =
+    lastRowIndex >= 0 ? lastRowIndex : categoriesIndex >= 0 ? categoriesIndex : sections.length - 1;
+
   return (
     <div className="flex min-w-0 flex-col">
-      {sections.map((section) => {
+      {sections.map((section, index) => (
+        <React.Fragment key={section.id}>
+          {renderSection(section)}
+          {index === autoRowsAfter && autoRows.map((row) => <FeaturedRow key={row.id} {...row} />)}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+
+  function renderSection(section: (typeof sections)[number]) {
         switch (section.sectionType) {
           case "hero":
             return <HeroCarousel key={section.id} slides={section.slides} />;
@@ -80,32 +144,17 @@ export default async function HomePage() {
 
           case "featuredRow": {
             const tag = section.collectionTag || "trending";
-            const rowItems = products.filter(
-              (p) => p.collections.includes(tag) || p.category === tag
-            );
+            const rowItems = rowItemsFor(tag);
             if (rowItems.length === 0) return null;
             return (
-              <section key={section.id} className="mx-auto w-full max-w-7xl px-4 py-12">
-                <div className="flex items-end justify-between gap-4">
-                  <div>
-                    <h2 className="section-title">{section.title}</h2>
-                    {section.subtitle && (
-                      <p className="mt-1 text-sm text-muted">{section.subtitle}</p>
-                    )}
-                  </div>
-                  <Link
-                    href={section.ctaHref || "/shop"}
-                    className="text-sm font-medium text-brand-700 hover:underline"
-                  >
-                    {section.ctaLabel || "View all"}
-                  </Link>
-                </div>
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                  {rowItems.slice(0, 4).map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
-              </section>
+              <FeaturedRow
+                id={section.id}
+                title={section.title}
+                subtitle={section.subtitle}
+                ctaHref={section.ctaHref || "/shop"}
+                ctaLabel={section.ctaLabel}
+                items={rowItems}
+              />
             );
           }
 
@@ -175,7 +224,5 @@ export default async function HomePage() {
           default:
             return null;
         }
-      })}
-    </div>
-  );
+  }
 }

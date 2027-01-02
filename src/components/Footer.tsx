@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Mail, Phone, Clock, MapPin } from "lucide-react";
+import { Mail, Phone, Clock, MapPin, Navigation } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { telHref } from "@/data/store";
 
@@ -60,28 +60,58 @@ export function Footer() {
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-3">
         <div>
-          <Link href="/" className="inline-flex items-center">
-            <div className="overflow-hidden rounded-md bg-black px-3 py-1.5 shadow-card">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <div className="shrink-0 overflow-hidden rounded-md bg-black px-3 py-1.5 shadow-card">
               <img
                 src="/logo.png"
                 alt="JinRaaj Accessories"
                 className="h-11 w-auto object-contain"
               />
             </div>
+            <div className="leading-tight">
+              <p className="text-base font-bold uppercase tracking-wide">{settings.legalName}</p>
+              <p className="text-xs text-white/70">{settings.brandName}</p>
+            </div>
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
             {settings.tagline}
           </p>
+          {settings.gst && <p className="mt-2 text-xs text-white/60">GSTIN: {settings.gst}</p>}
         </div>
 
         <ul className="space-y-3 text-sm text-white/80">
           <li className="flex items-start gap-2.5">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{settings.address}</span>
+            <span>
+              <span className="block font-semibold text-white">{settings.legalName}</span>
+              {settings.address.toLowerCase().startsWith(settings.legalName.toLowerCase())
+                ? settings.address.slice(settings.legalName.length).replace(/^,?\s*/, "")
+                : settings.address}
+            </span>
           </li>
           <li className="flex items-start gap-2.5">
             <Clock className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{settings.hours}</span>
+          </li>
+          <li>
+            <div className="overflow-hidden rounded-card border border-white/15">
+              <iframe
+                src={settings.mapEmbedUrl}
+                title={`${settings.legalName} location map`}
+                className="h-40 w-full"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+            <a
+              href={settings.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1.5 rounded border border-white/40 px-3 py-1.5 text-xs font-semibold hover:bg-white hover:text-brand-700"
+            >
+              <Navigation className="h-3.5 w-3.5" />
+              Get directions
+            </a>
           </li>
         </ul>
 

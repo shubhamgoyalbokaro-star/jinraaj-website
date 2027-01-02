@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Search, ShoppingCart, Heart, Menu, X, Phone, Building2, ChevronDown, User } from "lucide-react";
+import { Search, ShoppingCart, Heart, Menu, X, Phone, Building2, ChevronDown, User, MapPin } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
 export function Navbar() {
@@ -28,16 +28,35 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white shadow-[0_1px_0_#E5E7EB]">
-      <div className="bg-brand-700 px-4 py-2 text-center text-xs text-white sm:text-[13px]">
-        <span className="inline-flex items-center gap-1.5">
-          <Phone className="h-3.5 w-3.5" />
-          Get in Touch for Queries:{" "}
-          <a href={`tel:${settings.phonePrimary.replace(/\s+/g, "")}`} className="font-semibold underline-offset-2 hover:underline">
-            {settings.phonePrimary}
+      <div className="bg-brand-700 text-xs text-white sm:text-[13px]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2">
+          <a
+            href={settings.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex min-w-0 items-center gap-1.5"
+            title={settings.address}
+          >
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{settings.shortAddress}</span>
+            <span className="hidden shrink-0 font-semibold underline-offset-2 group-hover:underline md:inline">
+              · Get directions
+            </span>
           </a>
-          <span className="mx-2 hidden opacity-50 sm:inline">|</span>
-          <span className="hidden sm:inline">Free shipping on orders above ₹{settings.freeShippingThreshold.toLocaleString("en-IN")}</span>
-        </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={`tel:${settings.phonePrimary.replace(/\s+/g, "")}`}
+              className="inline-flex items-center gap-1.5 font-semibold underline-offset-2 hover:underline"
+            >
+              <Phone className="h-3.5 w-3.5" />
+              {settings.phonePrimary}
+            </a>
+            <span className="hidden opacity-50 lg:inline">|</span>
+            <span className="hidden lg:inline">
+              Free shipping above ₹{settings.freeShippingThreshold.toLocaleString("en-IN")}
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
@@ -49,13 +68,25 @@ export function Navbar() {
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
 
-        <Link href="/" className="flex shrink-0 items-center">
-          <div className="overflow-hidden rounded-md bg-black px-2.5 py-1 shadow-card">
+        <Link
+          href="/"
+          className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 md:flex-none md:shrink-0"
+          aria-label={`${settings.legalName} home`}
+        >
+          <div className="shrink-0 overflow-hidden rounded-md bg-black px-1.5 py-1 shadow-card sm:px-2.5">
             <img
               src="/logo.png"
               alt="JinRaaj Accessories"
-              className="h-9 w-auto object-contain sm:h-10"
+              className="h-7 w-auto object-contain sm:h-10"
             />
+          </div>
+          <div className="min-w-0 border-l border-line pl-2 leading-tight sm:pl-3">
+            <p className="text-[10.5px] font-bold uppercase leading-[1.15] text-brand-700 sm:text-[15px] sm:tracking-wide">
+              {settings.legalName}
+            </p>
+            <p className="hidden text-[11px] text-muted sm:block">
+              2-Wheeler Accessories &amp; EV Parts · Retail &amp; Wholesale
+            </p>
           </div>
         </Link>
 
@@ -67,7 +98,7 @@ export function Navbar() {
           Search products, brands, categories...
         </button>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2 md:ml-0">
           <button
             onClick={() => setIsSearchOpen(true)}
             className="flex h-10 w-10 items-center justify-center rounded text-brand-700 hover:bg-brand-50 md:hidden"
@@ -232,6 +263,19 @@ export function Navbar() {
             <Building2 className="h-4 w-4" />
             Dealer / Bulk Orders
           </Link>
+          <a
+            href={settings.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex items-start gap-2 rounded bg-mist px-3 py-2.5 text-sm text-ink"
+          >
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+            <span>
+              <span className="block font-semibold">{settings.legalName}</span>
+              <span className="text-xs text-muted">{settings.address}</span>
+              <span className="mt-1 block text-xs font-semibold text-brand-700">Get directions →</span>
+            </span>
+          </a>
         </div>
       )}
     </header>

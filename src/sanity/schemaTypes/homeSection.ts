@@ -28,7 +28,7 @@ export const homeSectionType = defineType({
           { title: "Shop by Category Grid", value: "categories" },
           { title: "Tabbed Product Collections", value: "collections" },
           { title: "Accessories by 2-Wheeler / EV Model", value: "vehicles" },
-          { title: "Featured Product Row (by Collection Tag)", value: "featuredRow" },
+          { title: "Featured Product Row (by Category or Tag)", value: "featuredRow" },
           { title: "Wholesale & Dealer Banner", value: "wholesale" },
           { title: "Brands Marquee", value: "brands" },
         ],
@@ -36,10 +36,20 @@ export const homeSectionType = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: "category",
+      title: "Category (for Featured Product Row)",
+      type: "reference",
+      to: [{ type: "category" }],
+      description:
+        "Shows products from this category. Every category with products gets a row automatically; add one here to control its title and position.",
+      hidden: ({ document }) => document?.sectionType !== "featuredRow",
+    }),
+    defineField({
       name: "collectionTag",
-      title: "Collection Tag (only for Featured Product Row)",
+      title: "Or Collection Tag (advanced)",
       type: "string",
-      description: "e.g. ev-parts, trending, jinraaj-signature",
+      description: "Only used when no category is picked, e.g. trending",
+      hidden: ({ document }) => document?.sectionType !== "featuredRow",
     }),
     defineField({
       name: "ctaLabel",
@@ -85,6 +95,10 @@ export const homeSectionType = defineType({
     }),
   ],
   preview: {
-    select: { title: "title", subtitle: "sectionType" },
+    select: { title: "title", type: "sectionType", category: "category.shortName", enabled: "enabled" },
+    prepare: ({ title, type, category, enabled }) => ({
+      title,
+      subtitle: [type, category, enabled === false ? "Hidden" : null].filter(Boolean).join(" · "),
+    }),
   },
 });

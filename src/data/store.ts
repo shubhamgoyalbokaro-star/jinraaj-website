@@ -8,12 +8,21 @@ export interface StoreSettings {
   email: string;
   hours: string;
   address: string;
+  shortAddress: string;
+  mapUrl: string;
+  mapEmbedUrl: string;
   gst: string;
   freeShippingThreshold: number;
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string[];
 }
+
+export const mapsSearchUrl = (query: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+export const mapsEmbedUrl = (query: string) =>
+  `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
 
 export const STORE_INFO: StoreSettings = {
   brandName: "JINRAAJ ACCESSORIES",
@@ -25,6 +34,9 @@ export const STORE_INFO: StoreSettings = {
   email: "jainsonsenterpriseschas@gmail.com",
   hours: "Mon – Sat: 9:00 AM – 7:00 PM · Sun: By Appointment",
   address: "Jain Sons Enterprises, Chas, Bokaro Steel City, Jharkhand — Pan-India Dispatch",
+  shortAddress: "Chas, Bokaro Steel City, Jharkhand",
+  mapUrl: mapsSearchUrl("Jain Sons Enterprises, Chas, Bokaro Steel City, Jharkhand"),
+  mapEmbedUrl: mapsEmbedUrl("Jain Sons Enterprises, Chas, Bokaro Steel City, Jharkhand"),
   gst: "",
   freeShippingThreshold: 2999,
   seoTitle: "JINRAAJ ACCESSORIES | 2-Wheeler Accessories, Helmets & EV Parts",

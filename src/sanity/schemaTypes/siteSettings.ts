@@ -17,7 +17,13 @@ export const siteSettingsType = defineType({
   ],
   fields: [
     defineField({ name: "name", title: "Brand Name", type: "string", group: "contact" }),
-    defineField({ name: "legalName", title: "Company / Legal Name", type: "string", group: "contact" }),
+    defineField({
+      name: "legalName",
+      title: "Firm Name",
+      type: "string",
+      group: "contact",
+      description: "Shown next to the logo, in the footer and on invoices, e.g. Jain Sons Enterprises",
+    }),
     defineField({ name: "tagline", title: "Tagline", type: "string", group: "contact" }),
     defineField({
       name: "phone",
@@ -53,9 +59,36 @@ export const siteSettingsType = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "mapLink",
+      title: "Google Maps Link",
+      type: "url",
+      group: "contact",
+      description:
+        "Open your shop in Google Maps → Share → Copy link, and paste it here. Used for the “Get directions” buttons.",
+    }),
+    defineField({
+      name: "geo",
+      title: "GPS Location (latitude / longitude)",
+      type: "object",
+      group: "contact",
+      description:
+        "In Google Maps, long-press your shop’s pin: the two numbers shown (e.g. 23.6360, 86.1700) are latitude and longitude. Used for the map on the website.",
+      fields: [
+        defineField({ name: "lat", title: "Latitude", type: "number", validation: (r) => r.min(-90).max(90) }),
+        defineField({ name: "lng", title: "Longitude", type: "number", validation: (r) => r.min(-180).max(180) }),
+      ],
+      options: { columns: 2 },
+    }),
     defineField({ name: "businessHours", title: "Business Hours", type: "string", group: "contact" }),
     defineField({ name: "gst", title: "GSTIN", type: "string", group: "contact" }),
-    defineField({ name: "location", title: "Location", type: "string", group: "contact" }),
+    defineField({
+      name: "location",
+      title: "Short Location (top bar)",
+      type: "string",
+      group: "contact",
+      description: "Shown in the website’s top bar, e.g. Chas, Bokaro Steel City, Jharkhand",
+    }),
     defineField({ name: "serviceArea", title: "Service Area", type: "string", group: "contact" }),
     defineField({ name: "responseTime", title: "Response Time", type: "string", group: "contact" }),
     defineField({ name: "domain", title: "Domain", type: "string", group: "contact" }),
