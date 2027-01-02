@@ -227,7 +227,42 @@ export function formatPrice(amount: number): string {
 }
 
 export function getWhatsAppUrl(message: string, whatsappNumber: string = STORE_INFO.whatsappNumber): string {
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const phone = whatsappNumber.replace(/\D/g, "");
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+}
+
+export interface OrderLine {
+  name: string;
+  quantity: number;
+  color?: string;
+  size?: string;
+  wholesale?: boolean;
+}
+
+const isMeaningfulVariant = (v?: string) =>
+  !!v && !["standard", "default", "universal fit", "one size"].includes(v.trim().toLowerCase());
+
+export function buildWhatsAppOrderMessage(lines: OrderLine[], brandName: string): string {
+  const totalQty = lines.reduce((sum, l) => sum + l.quantity, 0);
+  const items = lines.map((l, i) => {
+    const details = [
+      isMeaningfulVariant(l.color) ? `Colour: ${l.color}` : null,
+      isMeaningfulVariant(l.size) ? `Size: ${l.size}` : null,
+      `Qty: ${l.quantity}`,
+      l.wholesale ? "Wholesale" : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+    return `${i + 1}. *${l.name}*\n   ${details}`;
+  });
+  return [
+    `Hi ${brandName}, I would like to order:`,
+    "",
+    items.join("\n\n"),
+    "",
+    `Total quantity: ${totalQty}`,
+    "Please confirm availability and price.",
+  ].join("\n");
 }
 
 export function telHref(phone: string): string {

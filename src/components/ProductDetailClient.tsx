@@ -19,7 +19,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { Product, getDiscountPercent } from "@/data/catalog";
-import { formatINR, getWhatsAppUrl, formatPrice } from "@/data/store";
+import { formatINR, getWhatsAppUrl, formatPrice, buildWhatsAppOrderMessage } from "@/data/store";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
 
@@ -76,29 +76,18 @@ export function ProductDetailClient({
     if (openCart) setIsCartOpen(true);
   };
 
-  const siteOrigin =
-    typeof window !== "undefined" && window.location.origin
-      ? window.location.origin
-      : "https://jinraaj-website-we37.vercel.app";
-  const productUrl = `${siteOrigin}/product/${product.slug}`;
-  const unitPrice = buyMode === "wholesale" ? product.wholesalePrice : product.price;
-  const priceLine =
-    unitPrice > 0
-      ? `💰 *Qty:* ${quantity} × ${formatINR(unitPrice)} = *${formatINR(unitPrice * quantity)}*`
-      : `💰 *Qty:* ${quantity} — _Price on request_`;
-
-  const whatsappMessage = [
-    `╔══════════════════════╗`,
-    `  🛍️ *${settings.brandName}*`,
-    `  ✨ *${buyMode === "wholesale" ? "WHOLESALE QUOTE REQUEST" : "PRODUCT ORDER REQUEST"}*`,
-    `╚══════════════════════╝`,
-    `▪ *${product.name}*`,
-    `   🏷️ ${product.brand} · ${selectedSize} · ${selectedColor}`,
-    `   ${priceLine}`,
-    `   🔗 ${productUrl}`,
-    `────────────────────────`,
-    `🙏 Please confirm availability & pricing.`,
-  ].join("\n");
+  const whatsappMessage = buildWhatsAppOrderMessage(
+    [
+      {
+        name: product.name,
+        quantity,
+        color: selectedColor,
+        size: selectedSize,
+        wholesale: buyMode === "wholesale",
+      },
+    ],
+    settings.brandName
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">

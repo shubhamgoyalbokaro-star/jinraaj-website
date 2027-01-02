@@ -2,19 +2,14 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { X, Trash2, Plus, Minus, ShoppingCart, MessageCircle, CheckCircle2, ArrowLeft } from "lucide-react";
+import { X, Trash2, Plus, Minus, ShoppingCart, MessageCircle, CheckCircle2 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR, getWhatsAppUrl } from "@/data/store";
+import { buildWhatsAppOrderMessage, formatINR, getWhatsAppUrl } from "@/data/store";
 
 export function CartDrawer() {
   const { cart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, clearCart, cartSubtotal, settings } =
     useStore();
-  const [step, setStep] = useState<"cart" | "details" | "sent">("cart");
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [customerCity, setCustomerCity] = useState("");
-  const [customerNote, setCustomerNote] = useState("");
-  const [orderId, setOrderId] = useState("");
+  const [step, setStep] = useState<"cart" | "sent">("cart");
 
   if (!isCartOpen) return null;
 
@@ -24,104 +19,29 @@ export function CartDrawer() {
   };
 
   const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const hasUnpricedItems = cart.some((item) => {
-    const unit = item.isWholesale ? item.product.wholesalePrice : item.product.price;
-    return !unit || unit <= 0;
-  });
   const remainingForFreeShipping = Math.max(0, settings.freeShippingThreshold - cartSubtotal);
   const progressPercent = Math.min(100, (cartSubtotal / Math.max(1, settings.freeShippingThreshold)) * 100);
 
-  const buildWhatsAppOrderCard = () => {
-    const dateStr = new Date().toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-    const siteOrigin =
-      typeof window !== "undefined" && window.location.origin
-        ? window.location.origin
-        : "https://jinraaj-website-we37.vercel.app";
-
-    const itemLines = cart.map((item, idx) => {
-      const unitPrice = item.isWholesale ? item.product.wholesalePrice : item.product.price;
-      const lineTotal = unitPrice * item.quantity;
-      const variant = [item.selectedSize, item.selectedColor]
-        .filter((v) => v && v !== "Standard" && v !== "Universal Fit")
-        .join(" · ");
-      const modeTag = item.isWholesale ? " 🏷️ _Wholesale_" : "";
-      const priceLine =
-        unitPrice > 0
-          ? `   💰 Qty: *${item.quantity}* × ${formatINR(unitPrice)} = *${formatINR(lineTotal)}*`
-          : `   💰 Qty: *${item.quantity}* — _Price on request_`;
-      const productUrl = `${siteOrigin}/product/${item.product.slug}`;
-
-      return [
-        `▪ *${idx + 1}. ${item.product.name}*${modeTag}`,
-        `   🏷️ ${item.product.brand}${variant ? ` · ${variant}` : ""}`,
-        priceLine,
-        `   🔗 ${productUrl}`,
-      ].join("\n");
-    });
-
-    const customerLines = [
-      customerName.trim() ? `👤 *Name:* ${customerName.trim()}` : null,
-      customerPhone.trim() ? `📞 *Phone:* ${customerPhone.trim()}` : null,
-      customerCity.trim() ? `📍 *Address:* ${customerCity.trim()}` : null,
-      customerNote.trim() ? `📝 *Note:* ${customerNote.trim()}` : null,
-    ].filter(Boolean);
-
-    const sections = [
-      `╔══════════════════════╗`,
-      `  🛍️ *${settings.brandName}*`,
-      `  ✨ *NEW ORDER REQUEST*`,
-      `╚══════════════════════╝`,
-      `🧾 *Order Ref:* #${orderId}`,
-      `📅 *Date:* ${dateStr}`,
-      `────────────────────────`,
-      `📦 *ORDER ITEMS (${totalQty} ${totalQty === 1 ? "pc" : "pcs"})*`,
-      ``,
-      itemLines.join("\n\n"),
-      `────────────────────────`,
-      cartSubtotal > 0
-        ? `💵 *ESTIMATED TOTAL: ${formatINR(cartSubtotal)}*${hasUnpricedItems ? "\n_(+ items with price on request)_" : ""}`
-        : `💵 *TOTAL: Please share quote*`,
-      ...(customerLines.length > 0
-        ? [`────────────────────────`, `🚚 *CUSTOMER DETAILS*`, ...customerLines]
-        : []),
-      `────────────────────────`,
-      `🙏 Please confirm stock availability & payment details.`,
-    ];
-
-    return sections.join("\n");
-  };
-
-  const whatsappOrderUrl =
-    step === "cart" ? "" : getWhatsAppUrl(buildWhatsAppOrderCard(), settings.whatsappNumber);
-
-  const goToDetails = () => {
-    setOrderId(`JR-${Date.now().toString().slice(-6)}`);
-    setStep("details");
-  };
+  const whatsappOrderUrl = getWhatsAppUrl(
+    buildWhatsAppOrderMessage(
+      cart.map((item) => ({
+        name: item.product.name,
+        quantity: item.quantity,
+        color: item.selectedColor,
+        size: item.selectedSize,
+        wholesale: item.isWholesale,
+      })),
+      settings.brandName
+    ),
+    settings.whatsappNumber
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
       <div className="absolute inset-0" onClick={close} />
       <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-lift">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <div className="flex items-center gap-2">
-            {step === "details" && (
-              <button
-                onClick={() => setStep("cart")}
-                className="rounded p-1 text-muted hover:bg-mist hover:text-brand-700"
-                aria-label="Back to cart"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-            )}
-            <h2 className="text-lg font-semibold text-brand-700">
-              {step === "details" ? "Send Order on WhatsApp" : "Your Order List"}
-            </h2>
-          </div>
+          <h2 className="text-lg font-semibold text-brand-700">Your Order List</h2>
           <button onClick={close} className="rounded p-1.5 text-muted hover:bg-mist" aria-label="Close cart">
             <X className="h-5 w-5" />
           </button>
@@ -147,12 +67,12 @@ export function CartDrawer() {
           {step === "sent" ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <CheckCircle2 className="h-14 w-14 text-[#25D366]" />
-              <h3 className="mt-4 text-lg font-semibold text-ink">Order card opened in WhatsApp</h3>
+              <h3 className="mt-4 text-lg font-semibold text-ink">Order list opened in WhatsApp</h3>
               <p className="mt-1.5 max-w-xs text-sm text-muted">
-                Tap <strong>Send</strong> in WhatsApp to share your order list with {settings.brandName}. We&apos;ll
+                Tap <strong>Send</strong> in WhatsApp to share your order with {settings.brandName}. We&apos;ll
                 confirm stock &amp; pricing right away.
               </p>
-              <div className="mt-6 flex flex-col gap-2 w-full max-w-xs">
+              <div className="mt-6 flex w-full max-w-xs flex-col gap-2">
                 <a
                   href={whatsappOrderUrl}
                   target="_blank"
@@ -186,67 +106,6 @@ export function CartDrawer() {
               <Link href="/shop" onClick={close} className="btn-primary mt-5">
                 Browse products
               </Link>
-            </div>
-          ) : step === "details" ? (
-            <div className="space-y-4">
-              <div className="rounded-card border border-line bg-mist p-3.5 text-xs">
-                <p className="font-semibold text-brand-700">
-                  Order Card Summary ({totalQty} {totalQty === 1 ? "item" : "items"})
-                </p>
-                <ul className="mt-2 space-y-1 text-ink">
-                  {cart.map((item) => {
-                    const unit = item.isWholesale ? item.product.wholesalePrice : item.product.price;
-                    return (
-                      <li key={`${item.product.id}-${item.selectedSize}-${item.selectedColor}`} className="flex justify-between gap-2">
-                        <span className="truncate">
-                          {item.quantity}× {item.product.name}
-                        </span>
-                        <span className="shrink-0 font-medium">
-                          {unit > 0 ? formatINR(unit * item.quantity) : "Quote"}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {cartSubtotal > 0 && (
-                  <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-brand-700">
-                    <span>Estimated Total</span>
-                    <span>{formatINR(cartSubtotal)}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-medium text-muted">Your details (optional — included on the WhatsApp order card)</p>
-                <input
-                  type="text"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Your Name / Shop Name"
-                  className="input"
-                />
-                <input
-                  type="tel"
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="Phone Number"
-                  className="input"
-                />
-                <input
-                  type="text"
-                  value={customerCity}
-                  onChange={(e) => setCustomerCity(e.target.value)}
-                  placeholder="City / Delivery Address"
-                  className="input"
-                />
-                <textarea
-                  rows={2}
-                  value={customerNote}
-                  onChange={(e) => setCustomerNote(e.target.value)}
-                  placeholder="Bike/EV model or any note (optional)"
-                  className="input"
-                />
-              </div>
             </div>
           ) : (
             <div className="divide-y divide-line">
@@ -321,41 +180,27 @@ export function CartDrawer() {
           )}
         </div>
 
-        {cart.length > 0 && step !== "sent" && (
+        {cart.length > 0 && step === "cart" && (
           <div className="border-t border-line p-5">
-            {step === "cart" ? (
-              <>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted">
-                    Estimated Total ({totalQty} {totalQty === 1 ? "pc" : "pcs"})
-                  </span>
-                  <span className="text-lg font-semibold text-ink">
-                    {cartSubtotal > 0 ? formatINR(cartSubtotal) : "On request"}
-                  </span>
-                </div>
-                <p className="text-xs text-muted">No online payment — confirm directly on WhatsApp</p>
-                <div className="mt-4 grid gap-2">
-                  <button
-                    onClick={goToDetails}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#25D366] py-3 text-sm font-semibold text-white transition hover:bg-[#1ebe5d]"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Send Order to WhatsApp
-                  </button>
-                </div>
-              </>
-            ) : (
-              <a
-                href={whatsappOrderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setTimeout(() => setStep("sent"), 400)}
-                className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#25D366] py-3 text-sm font-semibold text-white transition hover:bg-[#1ebe5d]"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Open WhatsApp &amp; Send Order Card
-              </a>
-            )}
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted">
+                Estimated Total ({totalQty} {totalQty === 1 ? "pc" : "pcs"})
+              </span>
+              <span className="text-lg font-semibold text-ink">
+                {cartSubtotal > 0 ? formatINR(cartSubtotal) : "On request"}
+              </span>
+            </div>
+            <p className="text-xs text-muted">No online payment — confirm directly on WhatsApp</p>
+            <a
+              href={whatsappOrderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setTimeout(() => setStep("sent"), 400)}
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded bg-[#25D366] py-3 text-sm font-semibold text-white transition hover:bg-[#1ebe5d]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Order on WhatsApp
+            </a>
           </div>
         )}
       </aside>
